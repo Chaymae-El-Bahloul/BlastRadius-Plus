@@ -15,7 +15,7 @@ BlastRadius+ est un projet Big Data qui modélise l'écosystème des dépendance
 | | |
 |---|---|
 | **Module** | Big Data |
-| **Niveau** | Bachelor, Semestre 5 |
+| **Niveau** | Bachelor SD, Semestre 5 |
 | **Encadrant** | Pr. Mohamed Boussakssou |
 | **Établissement** | Ecole Superieure de Technologie |
 | **Période** | Octobre 2026 → Janvier 2027 |
