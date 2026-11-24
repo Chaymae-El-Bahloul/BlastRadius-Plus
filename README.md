@@ -13,6 +13,12 @@
 
 <p align="center"><b>Moins de paquets à auditer = plus de sécurité pour tous.</b></p>
 
+<p align="center">
+  <a href="https://<username>.github.io/blastradius-plus/dashboard/"><b> Ouvrir le tableau de bord interactif</b></a>
+  &nbsp;·&nbsp; <a href="docs/TASKS.md">Plan de tâches</a>
+  &nbsp;·&nbsp; <a href="docs/GIT_STRUCTURE.md">Structure Git</a>
+</p>
+
 BlastRadius+ est un projet **Big Data** qui modélise l'écosystème des dépendances logicielles sous forme de **graphe**, simule la propagation d'une vulnérabilité (ou d'un correctif) et **compare des stratégies d'audit à budget égal**.
 
 > **Projet académique** · module *Big Data*, Semestre 5 · Bachelor SD · année 2026-2027.
@@ -29,13 +35,14 @@ BlastRadius+ est un projet **Big Data** qui modélise l'écosystème des dépend
 6. [Méthodologie](#6-méthodologie)
 7. [Résultats](#7-résultats)
 8. [Roadmap](#8-roadmap)
-9. [Équipe et organisation](#9-équipe-et-organisation)
-10. [Stack technique](#10-stack-technique)
-11. [Structure du dépôt](#11-structure-du-dépôt)
-12. [Installation et démarrage rapide](#12-installation-et-démarrage-rapide)
-13. [Workflow Git et qualité](#13-workflow-git-et-qualité)
-14. [Limites et menaces à la validité](#14-limites-et-menaces-à-la-validité)
-15. [Références et licences](#15-références-et-licences)
+9. [Tableau de bord interactif](#9-tableau-de-bord-interactif)
+10. [Équipe et organisation](#10-équipe-et-organisation)
+11. [Stack technique](#11-stack-technique)
+12. [Structure du dépôt](#12-structure-du-dépôt)
+13. [Installation et démarrage rapide](#13-installation-et-démarrage-rapide)
+14. [Workflow Git et qualité](#14-workflow-git-et-qualité)
+15. [Limites et menaces à la validité](#15-limites-et-menaces-à-la-validité)
+16. [Références et licences](#16-références-et-licences)
 
 ---
 
@@ -252,7 +259,27 @@ Le détail tâche par tâche est dans [`docs/TASKS.md`](docs/TASKS.md).
 - [ ] Validation historique
 - [ ] Rapport et soutenance
 
-## 9. Équipe et organisation
+## 9. Tableau de bord interactif
+
+Une page web sans installation, qui regroupe les visuels du projet de façon interactive :
+
+| Onglet | Contenu |
+|---|---|
+| Roadmap | Gantt filtrable par personne, détail de chaque tâche au clic |
+| Architecture | Les 5 étapes du pipeline cliquables (technos, responsable, dossier) |
+| Simulation | Mini-simulateur de cascade sur un graphe jouet : stratégie, budget, probabilité de propagation, animation, comparaison des 4 stratégies |
+| Équipe & Git | Dossiers de chaque membre et commandes de création copiables |
+
+- **En ligne** : `https://<username>.github.io/blastradius-plus/dashboard/` (voir ci-dessous pour l'activer). Remplacez `<username>` par votre compte ou organisation GitHub.
+- **En local** : ouvrir [`docs/dashboard/index.html`](docs/dashboard/index.html) dans un navigateur.
+
+> Le simulateur du tableau de bord travaille sur un graphe synthétique : ses chiffres sont **illustratifs**. Les vrais résultats viendront des simulations sur les données npm (section 7).
+
+**Activer GitHub Pages** : Settings → Pages → *Deploy from a branch* → branche `main`, dossier `/docs` → Save. Le dépôt doit être public (ou avoir un plan qui autorise Pages en privé). L'adresse apparaît après une à deux minutes.
+
+---
+
+## 10. Équipe et organisation
 
 <p align="center">
   <img src="docs/images/team.svg" alt="Équipe" width="100%">
@@ -266,7 +293,7 @@ Le détail tâche par tâche est dans [`docs/TASKS.md`](docs/TASKS.md).
 
 Point d'équipe de 15 minutes chaque semaine, avancement suivi dans les issues et le tableau GitHub Projects.
 
-## 10. Stack technique
+## 11. Stack technique
 
 | Couche | Outils |
 |---|---|
@@ -279,7 +306,7 @@ Point d'équipe de 15 minutes chaque semaine, avancement suivi dans les issues e
 | Infra | Docker Compose |
 | Qualité | pytest, ruff |
 
-## 11. Structure du dépôt
+## 12. Structure du dépôt
 
 ```
 blastradius-plus/
@@ -299,14 +326,19 @@ blastradius-plus/
 ├── tests/
 ├── docs/
 │   ├── TASKS.md          # répartition et plan détaillé
+│   ├── GIT_STRUCTURE.md  # propriété des dossiers, branches, CODEOWNERS
+│   ├── dashboard/        # tableau de bord interactif (GitHub Pages)
+│   ├── demo/             # captures et vidéo de secours
 │   └── images/           # schémas SVG et figures de résultats
+├── results/              # sorties JSON des simulations
 ├── scripts/              # scripts utilitaires
+├── .github/              # CODEOWNERS, modèle de Pull Request
 ├── docker-compose.yml
 ├── requirements.txt
 └── .env.example
 ```
 
-## 12. Installation et démarrage rapide
+## 13. Installation et démarrage rapide
 
 ### Prérequis
 
@@ -318,7 +350,7 @@ blastradius-plus/
 ### Démarrage
 
 ```bash
-git clone https://github.com/Chaymae-El-Bahloul/BlastRadius-Plus
+git clone https://github.com/<username>/blastradius-plus.git
 cd blastradius-plus
 
 # Environnement Python
@@ -349,7 +381,7 @@ pytest
 ruff check .
 ```
 
-## 13. Workflow Git et qualité
+## 14. Workflow Git et qualité
 
 - `main` : version stable, protégée.
 - `develop` : intégration.
@@ -359,7 +391,17 @@ ruff check .
 - Les simulations sont **reproductibles** : graine aléatoire et paramètres enregistrés avec chaque résultat.
 - Jamais de données lourdes ni de mots de passe dans Git (`.gitignore`, `.env`).
 
-## 14. Limites et menaces à la validité
+### Propriété des dossiers
+
+| Dossiers | Propriétaire | Relue par |
+|---|---|---|
+| `ingestion/`, `processing/`, `data/`, `scripts/`, `notebooks/01_*` | Khadija | Samah |
+| `graph/`, `strategies/`, `simulation/`, `results/`, `notebooks/02_*`, `notebooks/03_*` | Samah | Chaymae |
+| `api/`, `frontend/`, `docs/demo/`, `docs/dashboard/` | Chaymae | Khadija |
+
+Commandes de création, mise en route des branches et `CODEOWNERS` : voir [`docs/GIT_STRUCTURE.md`](docs/GIT_STRUCTURE.md).
+
+## 15. Limites et menaces à la validité
 
 - **Historique des données** : retrouver l'état du graphe avant un incident dépend des snapshots disponibles. Plan B : reconstruire l'état à partir des dates de publication des versions.
 - **Modèle simplifié** : la probabilité de propagation *p* est un paramètre, pas une mesure. On fait une analyse de sensibilité plutôt que de défendre une valeur unique.
@@ -368,7 +410,7 @@ ruff check .
 - **Échantillonnage** : un sous-graphe peut déformer les métriques de centralité. On compare les résultats échantillon / graphe plus large.
 - **Un seul écosystème** : les conclusions valent pour npm et ne se généralisent pas automatiquement.
 
-## 15. Références et licences
+## 16. Références et licences
 
 - deps.dev : <https://deps.dev>
 - OSV : <https://osv.dev>
