@@ -318,7 +318,7 @@ blastradius-plus/
 ### Démarrage
 
 ```bash
-git clone https://github.com/<username>/blastradius-plus.git
+git clone https://github.com/Chaymae-El-Bahloul/BlastRadius-Plus
 cd blastradius-plus
 
 # Environnement Python
