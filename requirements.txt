@@ -1,0 +1,27 @@
+# Versions volontairement non figées pour l'instant.
+# Une fois l'environnement stable : pip freeze > requirements.lock
+
+# Données
+polars
+pyarrow
+tqdm
+requests
+httpx
+google-cloud-bigquery
+db-dtypes
+
+# Graphe et simulation
+neo4j
+igraph
+networkx
+numpy
+scipy
+
+# API
+fastapi
+uvicorn[standard]
+pydantic
+
+# Qualité
+pytest
+ruff
