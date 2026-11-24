@@ -1,112 +1,319 @@
-# BlastRadius+
+<p align="center">
+  <img src="docs/images/banner.svg" alt="BlastRadius+" width="100%">
+</p>
 
-> **Protéger l'écosystème open source, avec moins d'efforts et plus d'impact.**
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
+  <img alt="Neo4j" src="https://img.shields.io/badge/Neo4j-5-008CC1?logo=neo4j&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white">
+  <img alt="Polars" src="https://img.shields.io/badge/Polars-Parquet-CD792C">
+  <img alt="Licence" src="https://img.shields.io/badge/Licence-MIT-green">
+  <img alt="Statut" src="https://img.shields.io/badge/Statut-en%20d%C3%A9veloppement-orange">
+</p>
 
-BlastRadius+ est un projet Big Data qui modélise l'écosystème des dépendances logicielles (npm, PyPI, Maven) sous forme de graphe, puis simule la propagation d'une vulnérabilité afin de comparer des stratégies d'audit.
+<p align="center"><b>Moins de paquets à auditer = plus de sécurité pour tous.</b></p>
 
-**Projet académique** : module *Big Data*, Semestre 5 (S5) du Bachelor, année universitaire 2026-2027.
+BlastRadius+ est un projet **Big Data** qui modélise l'écosystème des dépendances logicielles sous forme de **graphe**, simule la propagation d'une vulnérabilité (ou d'un correctif) et **compare des stratégies d'audit à budget égal**.
 
-> Statut : version initiale. La structure et la documentation sont en place, l'implémentation est en cours.
+> **Projet académique** · module *Big Data*, Semestre 5 · Bachelor SD · année 2026-2027.
 
 ---
 
-## Contexte académique
+## Sommaire
+
+1. [Contexte académique](#1-contexte-académique)
+2. [Questions de recherche et hypothèses](#2-questions-de-recherche-et-hypothèses)
+3. [Périmètre](#3-périmètre)
+4. [Architecture](#4-architecture)
+5. [Données](#5-données)
+6. [Méthodologie](#6-méthodologie)
+7. [Résultats](#7-résultats)
+8. [Roadmap](#8-roadmap)
+9. [Équipe et organisation](#9-équipe-et-organisation)
+10. [Stack technique](#10-stack-technique)
+11. [Structure du dépôt](#11-structure-du-dépôt)
+12. [Installation et démarrage rapide](#12-installation-et-démarrage-rapide)
+13. [Workflow Git et qualité](#13-workflow-git-et-qualité)
+14. [Limites et menaces à la validité](#14-limites-et-menaces-à-la-validité)
+15. [Références et licences](#15-références-et-licences)
+
+---
+
+## 1. Contexte académique
 
 | | |
 |---|---|
 | **Module** | Big Data |
 | **Niveau** | Bachelor SD, Semestre 5 |
 | **Encadrant** | Pr. Mohamed Boussakssou |
-| **Établissement** | Ecole Superieure de Technologie |
+| **Établissement** | École Supérieure de Technologie |
 | **Période** | Octobre 2026 → Janvier 2027 |
 
-## Question de recherche
+## 2. Questions de recherche et hypothèses
 
-1. Si l'on devait auditer seulement **100 paquets** sur des millions, lesquels protégeraient le plus l'écosystème logiciel ?
-2. À quelle vitesse un correctif de sécurité se propage-t-il réellement dans le graphe ?
+**RQ1.** Si l'on devait auditer seulement **100 paquets** sur des millions, lesquels protégeraient le plus l'écosystème logiciel ?
 
-## Objectif
+**RQ2.** À quelle vitesse un correctif de sécurité se propage-t-il réellement dans le graphe ?
 
-Comparer différentes stratégies de protection à **budget d'audit égal** et mesurer leur efficacité à partir d'un graphe de dépendances réel.
+Hypothèses testables :
 
-Stratégies comparées :
+| # | Hypothèse | Comment on la teste |
+|---|---|---|
+| H1 | À budget égal, la stratégie **risque pondéré** protège plus que centralité, popularité et aléatoire. | Comparaison des 4 stratégies pour des budgets de 0,1 %, 1 %, 3 % et 5 %. |
+| H2 | Les gains sont à **rendements décroissants** : les premiers paquets audités apportent l'essentiel de la protection. | Forme de la courbe protection = f(budget). |
+| H3 | Le temps de diffusion d'un correctif est dominé par une **longue traîne** de paquets qui se mettent à jour lentement. | Distribution des délais de propagation du correctif. |
 
-| Stratégie | Principe |
+## 3. Périmètre
+
+| Dans le périmètre | Extension si le temps le permet | Hors périmètre |
+|---|---|---|
+| Écosystème **npm** (graphe principal) | Maven (pour Log4Shell) | Analyse du code source |
+| Vulnérabilités OSV, scores OpenSSF Scorecard | PyPI | Détection de malware |
+| 4 stratégies d'audit | | Cas `xz` (hors npm/PyPI/Maven), traité en étude qualitative |
+| 2 modèles : compromission et diffusion du correctif | | |
+| API + visualisation interactive | | |
+
+> Un écosystème bien traité vaut mieux que trois à moitié. L'architecture reste générique (`ecosystem` est une colonne de chaque table) pour pouvoir ajouter PyPI ou Maven.
+
+## 4. Architecture
+
+<p align="center">
+  <img src="docs/images/architecture.svg" alt="Architecture du pipeline" width="100%">
+</p>
+
+| Étape | Rôle | Technologies | Responsable |
+|---|---|---|---|
+| 1. Sources | Dépendances, vulnérabilités, scores de sécurité | deps.dev, OSV, OpenSSF Scorecard | Khadija |
+| 2. Préparation | Nettoyage, transformation, stockage colonnaire | Polars, Parquet | Khadija |
+| 3. Graphe | Modélisation, métriques, requêtes | Neo4j, Cypher | Samah |
+| 4. Simulation | Cascades, stratégies, mesure d'impact | igraph, NetworkX | Samah |
+| 5. Visualisation | Exploration, animation, interface web | FastAPI, Sigma.js | Chaymae |
+
+## 5. Données
+
+### 5.1 Sources
+
+| Source | Contenu | Accès |
+|---|---|---|
+| [deps.dev](https://deps.dev) (Google) | Graphe de dépendances npm, versions, dates de publication, projets liés | Dataset BigQuery public `deps_dev_v1` ou API |
+| [OSV.dev](https://osv.dev) | Vulnérabilités par paquet, versions corrigées | Dump JSON par écosystème (voir [`data/README.md`](data/README.md)) |
+| [OpenSSF Scorecard](https://securityscorecards.dev) | Score de sécurité par projet (0 à 10) | API ou données liées via deps.dev |
+
+Les données brutes ne sont **jamais versionnées**. Le détail du téléchargement est dans [`data/README.md`](data/README.md).
+
+### 5.2 Schéma des tables Parquet
+
+```mermaid
+erDiagram
+    PACKAGES ||--o{ EDGES : "dependent"
+    PACKAGES ||--o{ EDGES : "dependency"
+    PACKAGES ||--o{ VULNERABILITIES : "affecté par"
+    PACKAGES ||--o| SCORES : "noté par"
+
+    PACKAGES {
+        string package_id PK
+        string ecosystem
+        string name
+        string latest_version
+        int dependents_direct
+        int dependents_transitive
+        date first_published
+        string repo_url
+    }
+    EDGES {
+        string dependent_id FK
+        string dependency_id FK
+    }
+    VULNERABILITIES {
+        string vuln_id
+        string package_id FK
+        float severity
+        date published
+        string fixed_version
+    }
+    SCORES {
+        string package_id FK
+        float scorecard_overall
+        date scored_at
+    }
+```
+
+### 5.3 Modèle Neo4j
+
+- Nœud : `(:Package {id, ecosystem, name, risk_score, pagerank, ...})`
+- Relation : `(a:Package)-[:DEPENDS_ON]->(b:Package)` signifie « **a dépend de b** ».
+- Une compromission de `b` se propage donc **à rebours** de la relation, vers `a`.
+
+```cypher
+CREATE CONSTRAINT pkg_id IF NOT EXISTS FOR (p:Package) REQUIRE p.id IS UNIQUE;
+
+// Top 10 des paquets par nombre de dépendants directs
+MATCH (p:Package)<-[:DEPENDS_ON]-(d)
+RETURN p.name, count(d) AS dependants
+ORDER BY dependants DESC LIMIT 10;
+```
+
+## 6. Méthodologie
+
+### 6.1 Score de risque
+
+Pour chaque paquet *p*, le score de risque combine trois composantes normalisées dans [0, 1] :
+
+```
+risque(p) = w1 · impact(p) + w2 · vulnérabilité(p) + w3 · (1 − sécurité(p))
+```
+
+| Composante | Définition envisagée |
 |---|---|
-| Centralité | Auditer les paquets les plus centraux du graphe |
-| Popularité | Auditer les paquets les plus téléchargés / utilisés |
-| Risque pondéré | Combiner centralité, vulnérabilités connues et score de sécurité |
-| Aléatoire | Référence (baseline) |
+| `impact` | Nombre de dépendants transitifs (ou PageRank sur le graphe inversé) |
+| `vulnérabilité` | Nombre et sévérité des vulnérabilités OSV connues |
+| `sécurité` | Score OpenSSF Scorecard normalisé (un score faible augmente le risque) |
 
----
+Les poids `w1, w2, w3` sont choisis par une recherche en grille, puis **figés avant** la validation historique pour éviter toute fuite d'information.
 
-## Architecture
+### 6.2 Modèle de cascade (compromission)
 
-```
-Sources de données  →  Préparation & Stockage  →  Graphe de dépendances  →  Analyse & Simulation  →  Visualisation & API
-npm / PyPI / Maven      Parquet + Polars            Neo4j (Cypher)            NetworkX / igraph         Sigma.js / Cosmograph
-OSV / OpenSSF                                                                                          FastAPI
-```
+<p align="center">
+  <img src="docs/images/cascade.svg" alt="Modèle de cascade avec et sans audit" width="100%">
+</p>
 
-1. **Sources** : dépendances (paquets, versions), vulnérabilités (OSV), scores de sécurité (OpenSSF Scorecard).
-2. **Préparation** : nettoyage, transformation, stockage au format Parquet.
-3. **Graphe** : modélisation dans Neo4j, métriques (centralité, communautés), requêtes Cypher.
-4. **Simulation** : modèles de cascade, comparaison des stratégies, mesure de l'impact.
-5. **Visualisation** : exploration interactive, animation de la propagation, interface web via FastAPI.
+- Chaque paquet est dans l'un des états **sain**, **compromis** ou **audité (immunisé)**.
+- À chaque pas de temps, un paquet compromis infecte chacun de ses dépendants sains avec une probabilité *p*.
+- Un paquet audité **ne peut pas être infecté et ne transmet pas** : il coupe la propagation.
+- Le point d'origine est tiré parmi les paquets vulnérables (tirage pondéré, graine fixée).
 
-## Validation sur incidents historiques
+### 6.3 Modèle de diffusion du correctif (RQ2)
 
-Nous vérifions si notre classement de risque (calculé *avant* l'incident) aurait identifié les paquets concernés :
+Un correctif est publié sur un paquet à l'instant 0. Chaque dépendant adopte la nouvelle version avec une probabilité *q* par pas de temps (éventuellement dépendante de son activité). On mesure le **délai d'adoption** (médiane, 90e percentile) et la forme de la distribution.
 
-- `event-stream`
-- `left-pad`
-- `Log4Shell` (log4j)
-- `xz`
+### 6.4 Protocole expérimental
+
+| Élément | Valeur |
+|---|---|
+| Stratégies | Risque pondéré, centralité, popularité, aléatoire |
+| Budgets d'audit | 0,1 %, 1 %, 3 %, 5 % des paquets |
+| Répétitions | 50 à 100 simulations Monte Carlo par configuration, graines enregistrées |
+| Protection | `1 − E[nb de compromis avec audit] / E[nb de compromis sans audit]` |
+| Vitesse | Temps pour atteindre 50 % et 90 % de la contamination finale |
+| Incertitude | Intervalle de confiance à 95 % sur chaque courbe |
+
+### 6.5 Validation sur incidents historiques
+
+On vérifie que le classement de risque, calculé avec les données **disponibles avant l'incident**, aurait placé les paquets concernés en haut de la liste.
+
+| Incident | Écosystème | Rôle dans le projet |
+|---|---|---|
+| `event-stream` (2018) | npm | Validation principale |
+| `left-pad` (2016) | npm | Validation principale |
+| Autres incidents npm (ex. `ua-parser-js`, `colors`, `node-ipc`) | npm | Validation complémentaire |
+| Log4Shell / `log4j` (2021) | Maven | Extension si Maven est ajouté |
+| `xz` (2024) | hors graphe | Étude qualitative |
 
 > Les résultats chiffrés seront ajoutés ici après les simulations.
 
----
+## 7. Résultats
 
-## Stack technique
+> À compléter. Les valeurs ci-dessous seront remplacées par les résultats réels des expériences.
 
-- **Langage** : Python 3.11+
-- **Données** : Polars, Parquet
-- **Base de graphe** : Neo4j
-- **Analyse** : NetworkX, igraph
-- **API** : FastAPI
-- **Frontend** : Sigma.js / Cosmograph
-- **Infra** : Docker Compose
+| Stratégie | Budget 0,1 % | Budget 1 % | Budget 3 % | Budget 5 % |
+|---|---|---|---|---|
+| Risque pondéré | à venir | à venir | à venir | à venir |
+| Centralité | à venir | à venir | à venir | à venir |
+| Popularité | à venir | à venir | à venir | à venir |
+| Aléatoire | à venir | à venir | à venir | à venir |
 
-## Structure du dépôt
+Figures prévues dans `docs/images/results/` : comparaison des stratégies, distribution des délais de correctif, classement des incidents historiques.
+
+## 8. Roadmap
+
+<p align="center">
+  <img src="docs/images/roadmap.svg" alt="Roadmap du projet" width="100%">
+</p>
+
+| Jalon | Date | Livrable |
+|---|---|---|
+| **J1** | 7 déc. 2026 | Échantillon Parquet propre, importé dans Neo4j |
+| **J2** | 21 déc. 2026 | Graphe + score de risque + comparaison des 4 stratégies sur l'échantillon |
+| **J3** | 4 jan. 2027 | Démo de bout en bout (API + interface) et résultats finaux figés |
+| **J4** | 18 jan. 2027 | Rapport, slides, démo et README finaux |
+
+Le détail tâche par tâche est dans [`docs/TASKS.md`](docs/TASKS.md).
+
+### Avancement
+
+- [x] Dépôt, README, structure
+- [ ] Cadrage et définitions validés avec l'encadrant
+- [ ] Données : échantillon npm + OSV + Scorecard
+- [ ] Neo4j : import et requêtes de validation
+- [ ] Score de risque et 4 stratégies
+- [ ] Simulations Monte Carlo et courbes
+- [ ] API FastAPI
+- [ ] Interface interactive
+- [ ] Validation historique
+- [ ] Rapport et soutenance
+
+## 9. Équipe et organisation
+
+<p align="center">
+  <img src="docs/images/team.svg" alt="Équipe" width="100%">
+</p>
+
+| Nom | Rôle | Relecture du code de |
+|---|---|---|
+| Khadija El Basri | Données et ingestion | Chaymae |
+| Samah Boudallaa | Graphe, algorithmes et simulation | Khadija |
+| Chaymae El Bahloul | Visualisation et API | Samah |
+
+Point d'équipe de 15 minutes chaque semaine, avancement suivi dans les issues et le tableau GitHub Projects.
+
+## 10. Stack technique
+
+| Couche | Outils |
+|---|---|
+| Langage | Python 3.11+ |
+| Données | Polars, Parquet (PyArrow), BigQuery (extraction) |
+| Base de graphe | Neo4j 5 (Docker) |
+| Analyse | igraph (calculs lourds), NetworkX (prototypage) |
+| API | FastAPI, Uvicorn |
+| Frontend | Sigma.js (graphology) ou Cosmograph |
+| Infra | Docker Compose |
+| Qualité | pytest, ruff |
+
+## 11. Structure du dépôt
 
 ```
 blastradius-plus/
 ├── data/
 │   ├── raw/              # données brutes (non versionnées)
-│   └── processed/        # fichiers Parquet (non versionnés)
+│   ├── processed/        # fichiers Parquet (non versionnés)
+│   └── README.md         # comment télécharger / reconstruire les données
 ├── src/blastradius/
-│   ├── ingestion/        # collecte npm / PyPI / Maven / OSV / OpenSSF
+│   ├── ingestion/        # collecte deps.dev / OSV / OpenSSF
 │   ├── processing/       # nettoyage + conversion Parquet
 │   ├── graph/            # chargement Neo4j + requêtes Cypher
-│   ├── simulation/       # modèles de cascade
+│   ├── simulation/       # modèles de cascade et de correctif
 │   ├── strategies/       # stratégies d'audit
 │   └── api/              # FastAPI
 ├── frontend/             # visualisation interactive
 ├── notebooks/            # exploration et analyses
 ├── tests/
-├── docs/                 # architecture, rapport, images
-└── scripts/              # scripts utilitaires
+├── docs/
+│   ├── TASKS.md          # répartition et plan détaillé
+│   └── images/           # schémas SVG et figures de résultats
+├── scripts/              # scripts utilitaires
+├── docker-compose.yml
+├── requirements.txt
+└── .env.example
 ```
 
----
-
-## Installation
+## 12. Installation et démarrage rapide
 
 ### Prérequis
 
 - Python 3.11+
 - Docker et Docker Compose
-- Node.js 18+ (pour le frontend)
+- Node.js 18+ (frontend)
+- Un compte Google Cloud gratuit (extraction BigQuery, voir `data/README.md`)
 
 ### Démarrage
 
@@ -119,51 +326,57 @@ python -m venv .venv
 source .venv/bin/activate        # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
 
-# Neo4j
+# Configuration
+cp .env.example .env             # puis choisir un mot de passe Neo4j
+
+# Neo4j (interface : http://localhost:7474)
 docker compose up -d neo4j
-
-# Pipeline de données
-python -m blastradius.ingestion
-python -m blastradius.processing
-python -m blastradius.graph
-
-# API
-uvicorn blastradius.api.main:app --reload
 ```
 
-> Les données ne sont pas versionnées (trop volumineuses). Voir [`data/README.md`](data/README.md) pour les télécharger.
+Pipeline (les modules sont ajoutés au fil des jalons, voir la roadmap) :
+
+```bash
+python -m blastradius.ingestion     # J1
+python -m blastradius.processing    # J1
+python -m blastradius.graph         # J1-J2
+uvicorn blastradius.api.main:app --reload   # J2-J3
+```
+
+Tests et qualité :
+
+```bash
+pytest
+ruff check .
+```
+
+## 13. Workflow Git et qualité
+
+- `main` : version stable, protégée.
+- `develop` : intégration.
+- `feature/<nom>` : une branche par fonctionnalité (`feature/ingestion`, `feature/graph`, `feature/frontend`...).
+- Toute modification passe par une **Pull Request relue** par la personne indiquée dans le tableau de l'équipe.
+- Commits : `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`.
+- Les simulations sont **reproductibles** : graine aléatoire et paramètres enregistrés avec chaque résultat.
+- Jamais de données lourdes ni de mots de passe dans Git (`.gitignore`, `.env`).
+
+## 14. Limites et menaces à la validité
+
+- **Historique des données** : retrouver l'état du graphe avant un incident dépend des snapshots disponibles. Plan B : reconstruire l'état à partir des dates de publication des versions.
+- **Modèle simplifié** : la probabilité de propagation *p* est un paramètre, pas une mesure. On fait une analyse de sensibilité plutôt que de défendre une valeur unique.
+- **Scorecard partiel** : tous les paquets n'ont pas de score. Les valeurs manquantes sont traitées explicitement (imputation ou exclusion, à documenter).
+- **Vulnérabilités connues** : OSV ne contient que ce qui est déjà découvert, ce qui peut biaiser le score de risque.
+- **Échantillonnage** : un sous-graphe peut déformer les métriques de centralité. On compare les résultats échantillon / graphe plus large.
+- **Un seul écosystème** : les conclusions valent pour npm et ne se généralisent pas automatiquement.
+
+## 15. Références et licences
+
+- deps.dev : <https://deps.dev>
+- OSV : <https://osv.dev>
+- OpenSSF Scorecard : <https://securityscorecards.dev>
+- Neo4j : <https://neo4j.com>
+
+Projet distribué sous licence MIT. Voir [`LICENSE`](LICENSE). Les données collectées (deps.dev, OSV, OpenSSF Scorecard) restent soumises aux licences et conditions d'utilisation de leurs sources respectives.
 
 ---
 
-## Planning
-
-- **Durée** : octobre 2026 → janvier 2027 (3 mois)
-- **Équipe** : 3 étudiants (données, algorithmes, visualisation)
-- **Matériel** : 3 ordinateurs standards + connexion internet
-
-## Organisation Git
-
-- `main` : version stable
-- `develop` : intégration
-- `feature/<nom>` : une branche par fonctionnalité (`feature/ingestion`, `feature/graph`, `feature/frontend`...)
-- Toute modification passe par une Pull Request relue par un autre membre.
-
-Convention de commits : `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`
-
-## Équipe
-
-| Nom | Rôle |
-|---|---|
-| Khadija El Basri | Données & ingestion |
-| Samah Boudallaa | Graphe, algorithmes & simulation |
-| Chaymae El Bahloul | Visualisation & API |
-
-## Licence
-
-Projet distribué sous licence MIT. Voir [`LICENSE`](LICENSE).
-
-Les données collectées (npm, PyPI, Maven, OSV, OpenSSF Scorecard) restent soumises aux licences et conditions d'utilisation de leurs sources respectives.
-
----
-
-**Moins de paquets à auditer = plus de sécurité pour tous.**
+<p align="center"><b>Moins de paquets à auditer = plus de sécurité pour tous.</b></p>
