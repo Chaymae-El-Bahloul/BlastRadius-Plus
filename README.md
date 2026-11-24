@@ -14,7 +14,7 @@
 <p align="center"><b>Moins de paquets à auditer = plus de sécurité pour tous.</b></p>
 
 <p align="center">
-  <a href="https://<username>.github.io/blastradius-plus/dashboard/"><b> Ouvrir le tableau de bord interactif</b></a>
+  <a href="https://chaymae-el-bahloul.github.io/BlastRadius-Plus/dashboard/"><b>▶ Ouvrir le tableau de bord interactif</b></a>
   &nbsp;·&nbsp; <a href="docs/TASKS.md">Plan de tâches</a>
   &nbsp;·&nbsp; <a href="docs/GIT_STRUCTURE.md">Structure Git</a>
 </p>
