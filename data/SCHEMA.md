@@ -24,9 +24,13 @@ Direct runtime dependencies only (not dev or peer), at package level, from the l
 |---|---|---|
 | package_id | string | |
 | advisory_id | string | |
-| severity | string | may be null |
-| cvss3_score | float | may be null |
-| disclosed | timestamp | |
+| advisory_type | string | `GHSA` (vulnerability) or `MAL` (malicious package). The dev sample only contains `GHSA`. |
+| severity | string | LOW, MODERATE, HIGH or CRITICAL (GitHub severity) |
+| cvss3_score | float | null in about 27 % of rows |
+| disclosed | timestamp (UTC) | |
 
 ## Not in the data (computed later)
 risk_score and pagerank (Samah). Scorecard scores: later, nullable.
+
+## Dev sample limits
+Edges are partial (151,617 of about 1.2 million): direct dependents counts are underestimated. No `MAL` advisories, no Scorecard yet.
