@@ -422,3 +422,18 @@ Projet distribué sous licence MIT. Voir [`LICENSE`](LICENSE). Les données coll
 ---
 
 <p align="center"><b>Moins de paquets à auditer = plus de sécurité pour tous.</b></p>
+
+## Import Neo4j
+
+Prérequis : `packages.parquet` et `edges.parquet` dans `data/processed/`,
+les paquets Python `neo4j` et `pyarrow`, Neo4j démarré et `NEO4J_PASSWORD` défini.
+
+```bash
+docker compose up -d neo4j
+python src/blastradius/graph/import_neo4j.py
+```
+
+`A -[:DEPENDS_ON]-> B` : A dépend de B.
+Requêtes de contrôle : `src/blastradius/graph/validation.cypher`.
+Le script ne supprime pas les anciennes données : utiliser une base de test
+vide lorsque les fichiers changent.
