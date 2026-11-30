@@ -31,7 +31,9 @@ vulns = (
     .unique()
     .select(
         (pl.lit("npm:") + pl.col("name")).alias("package_id"),
-        "advisory_id", "severity", "cvss3_score", "disclosed",
+        "advisory_id",
+        pl.col("advisory_id").str.extract(r"^([A-Za-z]+)-", 1).alias("advisory_type"),
+        "severity", "cvss3_score", "disclosed",
     )
 )
 
