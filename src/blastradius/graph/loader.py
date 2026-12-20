@@ -26,7 +26,7 @@ def load_ecosystem(data_dir="data/processed"):
     ids = packages["package_id"].unique(maintain_order=True).to_list()
     index = {pid: i for i, pid in enumerate(ids)}
 
-    pairs = edges.select("source_id", "target_id").unique()
+    pairs = edges.select("source_id", "target_id").unique(maintain_order=True)
     known = pl.Series(ids).implode()
     missing = pairs.filter(~pl.col("source_id").is_in(known)
                            | ~pl.col("target_id").is_in(known))
