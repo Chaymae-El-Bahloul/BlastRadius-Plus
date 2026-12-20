@@ -24,3 +24,6 @@ frontend/dist/
 .DS_Store
 *.log
 data/processed_v2/
+
+# Generated ML results
+results/anomaly_scores.parquet

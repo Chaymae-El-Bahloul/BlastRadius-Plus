@@ -25,3 +25,6 @@ pydantic
 # Qualité
 pytest
 ruff
+
+# Machine learning
+scikit-learn
