@@ -1,1 +1,35 @@
-
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlastRadius+</title>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="top">
+        <div class="logo"><span id="logo"></span><div><b>BLASTRADIUS+</b><small>CONTROL SYSTEM</small></div></div>
+        <nav id="nav" class="tabs"></nav>
+        <div class="tools">
+          <span class="pill" id="sync"><i></i><span>Données synchronisées</span><button id="refresh" title="Actualiser">↻</button></span>
+          <button id="demo" class="demo-btn">▶ DEMO MODE</button>
+          <span id="date"></span>
+          <button id="theme" title="Thème">☀ ☾</button>
+        </div>
+      </header>
+      <div class="body">
+        <aside class="rail" id="rail"></aside>
+        <div class="main">
+          <div class="pagehead"><h1 id="title"></h1><p id="sub"></p></div>
+          <main id="view"></main>
+        </div>
+      </div>
+      <footer class="bottom">
+        <div class="boxb"><div><small>HEURE SYSTÈME</small><b id="clock">--:--:--</b></div><div><small>API</small><b id="apistate" class="ok">En ligne</b></div></div>
+        <svg class="hex" viewBox="0 0 100 100"><polygon points="50,4 91,27 91,73 50,96 9,73 9,27" fill="none" stroke="#38bdf8" stroke-width="3"/><polygon points="50,24 74,38 74,62 50,76 26,62 26,38" fill="none" stroke="#8b5cf6" stroke-width="2"/><circle cx="50" cy="50" r="6" fill="#38bdf8"/></svg>
+        <div class="boxb"><div><small>SOURCES</small><b>deps.dev · OSV · Scorecard</b></div><div><small>DONNÉES</small><b>Démonstration</b></div><div><small>SIMULATION</small><b>Monte Carlo</b></div></div>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
