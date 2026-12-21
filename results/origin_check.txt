@@ -1,0 +1,22 @@
+
+origines pondérées (0.1 + vulnérable) : origines vulnérables 40%, compromis moyen sans audit 1.58, en aval seulement 0.58
+stratégie     budget   protection totale  protection en aval  origine auditée
+risque            1%              12.2%              20.4%             7.4%
+risque            5%              44.0%              81.0%            22.6%
+centralite        1%              22.7%              59.9%             1.2%
+centralite        5%              33.1%              83.7%             3.8%
+popularite        1%              24.5%              64.7%             1.2%
+popularite        5%              34.6%              87.2%             4.2%
+aleatoire         1%               1.1%               1.4%             1.0%
+aleatoire         5%               5.2%               6.6%             4.4%
+
+origines uniformes : origines vulnérables 5%, compromis moyen sans audit 2.06, en aval seulement 1.06
+stratégie     budget   protection totale  protection en aval  origine auditée
+risque            1%               2.3%               2.6%             2.0%
+risque            5%              44.7%              82.1%             5.0%
+centralite        1%              39.9%              76.8%             0.8%
+centralite        5%              45.9%              84.9%             4.6%
+popularite        1%              41.5%              79.6%             1.0%
+popularite        5%              48.2%              88.5%             5.4%
+aleatoire         1%               1.2%               1.7%             0.6%
+aleatoire         5%               6.1%               7.7%             4.4%
