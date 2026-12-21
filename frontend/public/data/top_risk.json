@@ -1,0 +1,52 @@
+[
+  {
+    "id": "ms",
+    "ecosystem": "npm",
+    "name": "ms",
+    "risk_score": 0.67,
+    "dependents_direct": 2,
+    "dependents_transitive": 6,
+    "vulnerability": 0.3,
+    "security": 0.6
+  },
+  {
+    "id": "flatmap-stream",
+    "ecosystem": "npm",
+    "name": "flatmap-stream",
+    "risk_score": 0.6467,
+    "dependents_direct": 1,
+    "dependents_transitive": 2,
+    "vulnerability": 1.0,
+    "security": 0.1
+  },
+  {
+    "id": "debug",
+    "ecosystem": "npm",
+    "name": "debug",
+    "risk_score": 0.5967,
+    "dependents_direct": 5,
+    "dependents_transitive": 5,
+    "vulnerability": 0.4,
+    "security": 0.7
+  },
+  {
+    "id": "event-stream",
+    "ecosystem": "npm",
+    "name": "event-stream",
+    "risk_score": 0.5133,
+    "dependents_direct": 1,
+    "dependents_transitive": 1,
+    "vulnerability": 0.9,
+    "security": 0.2
+  },
+  {
+    "id": "lodash",
+    "ecosystem": "npm",
+    "name": "lodash",
+    "risk_score": 0.49,
+    "dependents_direct": 3,
+    "dependents_transitive": 3,
+    "vulnerability": 0.6,
+    "security": 0.7
+  }
+]

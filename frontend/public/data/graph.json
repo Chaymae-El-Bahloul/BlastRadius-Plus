@@ -1,0 +1,174 @@
+{
+  "nodes": [
+    {
+      "id": "left-pad",
+      "name": "left-pad",
+      "risk_score": 0.2833,
+      "dependents_transitive": 1
+    },
+    {
+      "id": "event-stream",
+      "name": "event-stream",
+      "risk_score": 0.5133,
+      "dependents_transitive": 1
+    },
+    {
+      "id": "flatmap-stream",
+      "name": "flatmap-stream",
+      "risk_score": 0.6467,
+      "dependents_transitive": 2
+    },
+    {
+      "id": "lodash",
+      "name": "lodash",
+      "risk_score": 0.49,
+      "dependents_transitive": 3
+    },
+    {
+      "id": "ms",
+      "name": "ms",
+      "risk_score": 0.67,
+      "dependents_transitive": 6
+    },
+    {
+      "id": "debug",
+      "name": "debug",
+      "risk_score": 0.5967,
+      "dependents_transitive": 5
+    },
+    {
+      "id": "chalk",
+      "name": "chalk",
+      "risk_score": 0.2667,
+      "dependents_transitive": 2
+    },
+    {
+      "id": "colors",
+      "name": "colors",
+      "risk_score": 0.4333,
+      "dependents_transitive": 1
+    },
+    {
+      "id": "express",
+      "name": "express",
+      "risk_score": 0.19,
+      "dependents_transitive": 0
+    },
+    {
+      "id": "body-parser",
+      "name": "body-parser",
+      "risk_score": 0.2333,
+      "dependents_transitive": 1
+    },
+    {
+      "id": "axios",
+      "name": "axios",
+      "risk_score": 0.19,
+      "dependents_transitive": 0
+    },
+    {
+      "id": "react",
+      "name": "react",
+      "risk_score": 0.05,
+      "dependents_transitive": 0
+    },
+    {
+      "id": "webpack",
+      "name": "webpack",
+      "risk_score": 0.13,
+      "dependents_transitive": 0
+    },
+    {
+      "id": "jest",
+      "name": "jest",
+      "risk_score": 0.1,
+      "dependents_transitive": 0
+    },
+    {
+      "id": "ua-parser-js",
+      "name": "ua-parser-js",
+      "risk_score": 0.4433,
+      "dependents_transitive": 1
+    },
+    {
+      "id": "request",
+      "name": "request",
+      "risk_score": 0.32,
+      "dependents_transitive": 0
+    }
+  ],
+  "edges": [
+    {
+      "source": "event-stream",
+      "target": "flatmap-stream"
+    },
+    {
+      "source": "webpack",
+      "target": "event-stream"
+    },
+    {
+      "source": "express",
+      "target": "debug"
+    },
+    {
+      "source": "express",
+      "target": "body-parser"
+    },
+    {
+      "source": "body-parser",
+      "target": "debug"
+    },
+    {
+      "source": "debug",
+      "target": "ms"
+    },
+    {
+      "source": "webpack",
+      "target": "debug"
+    },
+    {
+      "source": "webpack",
+      "target": "lodash"
+    },
+    {
+      "source": "webpack",
+      "target": "chalk"
+    },
+    {
+      "source": "jest",
+      "target": "chalk"
+    },
+    {
+      "source": "jest",
+      "target": "lodash"
+    },
+    {
+      "source": "jest",
+      "target": "colors"
+    },
+    {
+      "source": "react",
+      "target": "left-pad"
+    },
+    {
+      "source": "react",
+      "target": "ua-parser-js"
+    },
+    {
+      "source": "request",
+      "target": "lodash"
+    },
+    {
+      "source": "request",
+      "target": "debug"
+    },
+    {
+      "source": "axios",
+      "target": "debug"
+    },
+    {
+      "source": "axios",
+      "target": "ms"
+    }
+  ]
+}

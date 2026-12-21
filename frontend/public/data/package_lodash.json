@@ -1,0 +1,25 @@
+{
+  "id": "lodash",
+  "ecosystem": "npm",
+  "name": "lodash",
+  "risk_score": 0.49,
+  "dependents_direct": 3,
+  "dependents_transitive": 3,
+  "vulnerability": 0.6,
+  "security": 0.7,
+  "dependencies": [],
+  "latest_version": "1.3.0",
+  "scorecard": 7.0,
+  "vulnerabilities": [
+    {
+      "vuln_id": "MOCK-LODASH-1",
+      "severity": 6.0,
+      "fixed_version": "1.3.1"
+    },
+    {
+      "vuln_id": "MOCK-LODASH-2",
+      "severity": 5.0,
+      "fixed_version": "1.3.2"
+    }
+  ]
+}

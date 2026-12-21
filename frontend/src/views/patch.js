@@ -1,32 +1,18 @@
-import { NODES, nDependents, byId } from "../data.js";
-import { lineChart, legend } from "../ui.js";
-
-const SPEEDS = [["Rapide", 5, "#34d399"], ["Normal", 15, "#38bdf8"], ["Lent", 40, "#f87171"]];
-const adoption = (t, tau) => 100 * (1 - Math.exp(-t / tau));
+import { api } from '../api.js';
+import { areaChart } from '../charts.js';
 
 export async function render(root) {
+  const { patch } = await api.overview();
+  const r = patch.raw;
   root.innerHTML = `
-  <section class="panel">
-    <div class="controls">
-      <label>Paquet corrigé<select id="p">${[...NODES].sort((a, b) => nDependents(b.id) - nDependents(a.id)).map((n) => `<option>${n.id}</option>`).join("")}</select></label>
-      <label>Jour : <b id="dv">15</b><input id="d" type="range" min="0" max="60" value="15"/></label>
-    </div>
-    <div class="cards" id="cards"></div>
-    <div class="chart-box"><h3 style="margin-top:0">Adoption du correctif (%)</h3><div id="chart"></div>
-    ${legend(SPEEDS.map(([n, , c]) => [c, n]))}</div>
-  </section>`;
-  const $ = (s) => root.querySelector(s);
-  const days = Array.from({ length: 61 }, (_, i) => i);
-  $("#chart").innerHTML = lineChart(SPEEDS.map(([, tau, color]) => ({ values: days.map((d) => adoption(d, tau)), color })),
-    { xlabels: days.map((d) => (d % 10 === 0 ? "J" + d : "")), max: 100, unit: "%" });
-  function draw() {
-    const id = $("#p").value, t = +$("#d").value, n = nDependents(id);
-    $("#dv").textContent = t;
-    $("#cards").innerHTML = SPEEDS.map(([name, tau, c]) => {
-      const a = adoption(t, tau);
-      return `<div class="card"><span>${name} · J${t}</span><b style="color:${c}">${Math.round(a)}%</b>
-        <span>${Math.round((n * a) / 100)}/${n} dépendants corrigés · 90 % en ${Math.round(tau * Math.LN10)} j</span></div>`;
-    }).join("");
-  }
-  $("#p").onchange = draw; $("#d").oninput = draw; draw();
+  <div class="cards">
+    <div class="card"><span>Paquet corrigé</span><b>${r.package}</b></div>
+    <div class="card"><span>Adoptants</span><b>${r.n_adopters}</b></div>
+    <div class="card"><span>Délai médian (50 %)</span><b>${r.median_delay} pas</b></div>
+    <div class="card"><span>Délai P90 (90 %)</span><b>${r.p90_delay} pas</b></div>
+    <div class="card"><span>Probabilité d'adoption q</span><b>${r.q}</b></div>
+  </div>
+  <div class="chart-box"><div class="ph"><h3>Part des dépendants protégée</h3>
+    <div class="tags"><em>seed ${r.seed}</em><em>délais : ${r.delays.join(', ')}</em></div></div>
+    ${areaChart(patch.curve, 900, 280)}</div>`;
 }

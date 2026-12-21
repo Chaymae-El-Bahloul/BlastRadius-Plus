@@ -99,13 +99,3 @@ body{background:radial-gradient(900px 520px at 50% -5%,rgba(30,80,200,.3),transp
 :root[data-theme=light] .tags em{color:#6d28d9}
 :root[data-theme=light] .ok{color:#059669}
 :root[data-theme=light] #logo{filter:none}
-
-/* ===== Ajouts (vues de démonstration) ===== */
-tbody tr.clickable{cursor:pointer}tbody tr.clickable:hover{background:rgba(56,189,248,.09)}
-input[type=range]{padding:0;width:220px}
-.panel .graph{min-height:330px}
-.panel table{background:transparent}
-.fiche .tags{margin:4px 0}
-.demo-btn:disabled,button:disabled{opacity:.4;cursor:default}
-.gauge .in svg{position:static;width:84px;height:84px;inset:auto}
-.gauge .in .shield{display:grid;place-items:center}

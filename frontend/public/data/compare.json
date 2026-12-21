@@ -1,0 +1,123 @@
+{
+  "p": 0.3,
+  "seed": 42,
+  "runs": 30,
+  "curves": [
+    {
+      "strategy": "weighted_risk",
+      "points": [
+        {
+          "budget": 0.06,
+          "protection": 0.0667,
+          "ci_low": 0.0,
+          "ci_high": 0.1575
+        },
+        {
+          "budget": 0.12,
+          "protection": 0.3,
+          "ci_low": 0.1332,
+          "ci_high": 0.4668
+        },
+        {
+          "budget": 0.25,
+          "protection": 0.4667,
+          "ci_low": 0.2851,
+          "ci_high": 0.6482
+        },
+        {
+          "budget": 0.4,
+          "protection": 0.6667,
+          "ci_low": 0.4951,
+          "ci_high": 0.8382
+        }
+      ]
+    },
+    {
+      "strategy": "centrality",
+      "points": [
+        {
+          "budget": 0.06,
+          "protection": 0.0667,
+          "ci_low": 0.0,
+          "ci_high": 0.1575
+        },
+        {
+          "budget": 0.12,
+          "protection": 0.1,
+          "ci_low": 0.0,
+          "ci_high": 0.2092
+        },
+        {
+          "budget": 0.25,
+          "protection": 0.3667,
+          "ci_low": 0.1913,
+          "ci_high": 0.5421
+        },
+        {
+          "budget": 0.4,
+          "protection": 0.5,
+          "ci_low": 0.318,
+          "ci_high": 0.682
+        }
+      ]
+    },
+    {
+      "strategy": "popularity",
+      "points": [
+        {
+          "budget": 0.06,
+          "protection": 0.0333,
+          "ci_low": 0.0,
+          "ci_high": 0.0987
+        },
+        {
+          "budget": 0.12,
+          "protection": 0.0667,
+          "ci_low": 0.0,
+          "ci_high": 0.1575
+        },
+        {
+          "budget": 0.25,
+          "protection": 0.1333,
+          "ci_low": 0.0096,
+          "ci_high": 0.2571
+        },
+        {
+          "budget": 0.4,
+          "protection": 0.5,
+          "ci_low": 0.318,
+          "ci_high": 0.682
+        }
+      ]
+    },
+    {
+      "strategy": "random",
+      "points": [
+        {
+          "budget": 0.06,
+          "protection": 0.1,
+          "ci_low": 0.0,
+          "ci_high": 0.2092
+        },
+        {
+          "budget": 0.12,
+          "protection": 0.1333,
+          "ci_low": 0.0096,
+          "ci_high": 0.2571
+        },
+        {
+          "budget": 0.25,
+          "protection": 0.2,
+          "ci_low": 0.0544,
+          "ci_high": 0.3456
+        },
+        {
+          "budget": 0.4,
+          "protection": 0.4333,
+          "ci_low": 0.253,
+          "ci_high": 0.6137
+        }
+      ]
+    }
+  ]
+}

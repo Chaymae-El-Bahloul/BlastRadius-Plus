@@ -1,30 +1,26 @@
-// Mode démo : visite guidée de l'interface
 const STEPS = [
-  { view: "overview", t: "Control Center", d: "Vue d'ensemble : score de protection, paquets à auditer et graphe des dépendances npm." },
-  { view: "search", t: "Graph Explorer", d: "Recherche un paquet, filtre par risque et ouvre sa fiche avec ses dépendants." },
-  { view: "toprisk", t: "Analyse des risques", d: "Classement des paquets par score de risque, avec les alertes critiques et élevées." },
-  { view: "cascade", t: "Simulation Studio", d: "Simulation Monte Carlo : on compromet un paquet et on regarde la cascade.", run: true },
-  { view: "compare", t: "Strategy Battle", d: "Les 4 stratégies d'audit comparées à budget égal." },
-  { view: "patch", t: "Diffusion des correctifs", d: "Vitesse d'adoption d'un correctif selon trois rythmes." },
+  ['overview', "Vue d'ensemble", "Protection de l'écosystème, paquets à auditer, graphe des dépendances et alertes."],
+  ['search', 'Graph Explorer', "Cherche un paquet, filtre par niveau de risque et clique sur un nœud pour sa fiche."],
+  ['toprisk', 'Analyse des risques', 'Classement des paquets par score de risque, vulnérabilité et sécurité.'],
+  ['cascade', 'Simulation Studio', "Choisis un paquet compromis, une stratégie d'audit et un budget, puis lance la cascade."],
+  ['compare', 'Strategy Battle', "Les 4 stratégies d'audit comparées à budget égal."],
+  ['patch', 'Diffusion des correctifs', "Vitesse à laquelle les dépendants adoptent un correctif."],
 ];
 
 export function startDemo() {
-  document.getElementById("demo-card")?.remove();
-  let i = 0;
-  const card = document.createElement("div");
-  card.id = "demo-card";
+  document.getElementById('demo-card')?.remove();
+  const card = document.createElement('div');
+  card.id = 'demo-card';
   document.body.appendChild(card);
-  const close = () => card.remove();
-  function draw() {
-    const s = STEPS[i];
-    location.hash = s.view;
-    card.innerHTML = `<small>DÉMO ${i + 1}/${STEPS.length}</small><h4>${s.t}</h4><p>${s.d}</p>
-      <div><button id="dp" ${i === 0 ? "disabled" : ""}>←</button><button id="dn" class="demo-btn">${i < STEPS.length - 1 ? "Suivant →" : "Terminer"}</button><button id="dx">✕</button></div>`;
-    card.querySelector("#dp").onclick = () => { i--; draw(); };
-    card.querySelector("#dn").onclick = () => (i < STEPS.length - 1 ? (i++, draw()) : close());
-    card.querySelector("#dx").onclick = close;
-    if (s.run) setTimeout(() => document.getElementById("run")?.click(), 900);
-  }
-  draw();
+  let i = 0;
+
+  const show = () => {
+    const [view, title, text] = STEPS[i];
+    location.hash = view;
+    card.innerHTML = `<small>DEMO · ÉTAPE ${i + 1} / ${STEPS.length}</small><h4>${title}</h4><p>${text}</p>
+      <div><button id="d-next">${i < STEPS.length - 1 ? 'Suivant' : 'Terminer'}</button><button id="d-stop">Arrêter</button></div>`;
+    card.querySelector('#d-next').onclick = () => { if (i < STEPS.length - 1) { i++; show(); } else card.remove(); };
+    card.querySelector('#d-stop').onclick = () => card.remove();
+  };
+  show();
 }
-export default startDemo;

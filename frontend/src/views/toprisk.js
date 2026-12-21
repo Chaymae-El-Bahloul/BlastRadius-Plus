@@ -1,24 +1,20 @@
-import { NODES, nDependents, dependenciesOf, pct, isCritical } from "../data.js";
-import { riskColor, riskLabel } from "../graphview.js";
+import { api } from '../api.js';
+import { riskColor, riskLabel } from '../graphview.js';
+
+const pct = v => `${Math.round(v * 100)}%`;
 
 export async function render(root) {
-  const list = [...NODES].sort((a, b) => b.risk - a.risk);
-  const crit = list.filter((n) => isCritical(n.risk)).length;
-  const high = list.filter((n) => n.risk >= 0.45 && !isCritical(n.risk)).length;
+  const ov = await api.overview();
+  const rows = [...ov.top].sort((a, b) => b.risk_score - a.risk_score);
   root.innerHTML = `
-  <section class="panel">
-    <div class="ph"><div><h3>Risques et vulnérabilités</h3><small>Classement des paquets et alertes en cours</small></div></div>
-    <div class="cards">
-      <div class="card"><span>Critiques</span><b style="color:#f87171">${crit}</b></div>
-      <div class="card"><span>Élevées</span><b style="color:#a78bfa">${high}</b></div>
-      <div class="card"><span>Total alertes</span><b>${crit + high}</b></div>
-      <div class="card"><span>Paquets analysés</span><b>${NODES.length}</b></div>
-    </div>
-    <table><thead><tr><th>#</th><th>Paquet</th><th style="width:30%">Score de risque</th><th>Niveau</th><th>Dépendants</th><th>Dépendances</th></tr></thead>
-    <tbody>${list.map((n, i) => `<tr class="clickable" onclick="location.hash='search'">
-      <td>${i + 1}</td><td><b>${n.id}</b></td>
-      <td><div style="display:flex;gap:10px;align-items:center"><div class="track" style="flex:1"><div style="width:${pct(n.risk)}%;background:${riskColor(n.risk)}"></div></div><span>${pct(n.risk)}%</span></div></td>
-      <td><span class="badge" style="--c:${riskColor(n.risk)}">${isCritical(n.risk) ? "Critique" : riskLabel(n.risk)}</span></td>
-      <td>${nDependents(n.id)}</td><td>${dependenciesOf[n.id].length}</td></tr>`).join("")}</tbody></table>
-  </section>`;
+  <table>
+    <thead><tr><th>#</th><th>Paquet</th><th>Score de risque</th><th>Niveau</th><th>Vulnérabilité</th><th>Sécurité</th><th>Dép. directs</th><th>Dép. transitifs</th></tr></thead>
+    <tbody>${rows.map((p, i) => `
+      <tr><td>${i + 1}</td><td><b>${p.name}</b></td>
+        <td style="min-width:150px"><div class="track"><div style="width:${p.risk_score * 100}%;background:${riskColor(p.risk_score)}"></div></div><small class="muted">${pct(p.risk_score)}</small></td>
+        <td><span class="badge" style="--c:${riskColor(p.risk_score)}">${riskLabel(p.risk_score)}</span></td>
+        <td>${pct(p.vulnerability)}</td><td>${pct(p.security)}</td>
+        <td>${p.dependents_direct}</td><td>${p.dependents_transitive}</td></tr>`).join('')}
+    </tbody>
+  </table>`;
 }

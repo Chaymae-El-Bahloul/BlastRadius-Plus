@@ -1,5 +1,4 @@
 import Sigma from "sigma";
-import Graph from "graphology";
 
 export const COLORS = {
   healthy: "#22c55e",
@@ -43,60 +42,9 @@ export function circleLayout(ids) {
 export function mount(container, graph) {
   const light = document.documentElement.dataset.theme === "light";
   graph.forEachEdge((e) => graph.setEdgeAttribute(e, "color", light ? "#9db0d8" : "#33406b"));
-  // Garantit une taille visible au conteneur (sinon Sigma plante)
-  if (container && container.clientHeight < 50) {
-    container.style.minHeight = "330px";
-    container.style.width = container.style.width || "100%";
-  }
   return new Sigma(graph, container, {
-    allowInvalidContainer: true,
-    labelRenderedSizeThreshold: 0, // affiche le nom de tous les nœuds
-    labelDensity: 1,
     renderEdgeLabels: false,
     labelColor: { color: light ? "#1e2a4d" : "#cbd5e1" },
     labelSize: 13,
   });
-}
-
-// ---- mountGraph : accepte un Graph graphology OU des données brutes ----
-const isGraph = (x) => x && typeof x.forEachEdge === "function";
-const nid = (n) => String(typeof n === "object" ? (n.id ?? n.name ?? n.package ?? n.key) : n);
-
-function buildGraph(data) {
-  if (isGraph(data)) return data;
-  const g = new Graph({ multi: false, type: "directed" });
-  let nodes = data?.nodes ?? (Array.isArray(data) ? data : []);
-  let edges = data?.edges ?? data?.links ?? [];
-  if (!Array.isArray(nodes)) nodes = Object.entries(nodes).map(([id, v]) => ({ id, ...(typeof v === "object" ? v : {}) }));
-  const pos = circleLayout(nodes.map(nid));
-  nodes.forEach((n) => {
-    const id = nid(n), o = typeof n === "object" ? n : {};
-    if (g.hasNode(id)) return;
-    const r = Number(o.risk ?? o.score ?? 0);
-    g.addNode(id, {
-      label: o.label ?? o.name ?? id,
-      x: o.x ?? pos[id].x, y: o.y ?? pos[id].y,
-      size: o.size ?? 6,
-      color: o.color ?? (o.state ? COLORS[o.state] : null) ?? riskColor(r),
-    });
-  });
-  edges.forEach((e) => {
-    const s = String(Array.isArray(e) ? e[0] : e.source ?? e.from ?? e.src);
-    const t = String(Array.isArray(e) ? e[1] : e.target ?? e.to ?? e.dst);
-    if (g.hasNode(s) && g.hasNode(t) && !g.hasEdge(s, t)) g.addEdge(s, t);
-  });
-  return g;
-}
-
-export function mountGraph(container, data, ...rest) {
-  if (!(container instanceof Element) && data instanceof Element) [container, data] = [data, container];
-  if (typeof container === "string") container = document.querySelector(container);
-  const g = buildGraph(data && !isGraph(data) && !data.nodes && !Array.isArray(data) && rest[0] ? { nodes: data, edges: rest[0] } : data);
-  const s = mount(container, g);
-  const cam = s.getCamera();
-  s.zoomIn = () => cam.animatedZoom({ duration: 200 });
-  s.zoomOut = () => cam.animatedUnzoom({ duration: 200 });
-  s.reset = () => cam.animatedReset({ duration: 200 });
-  s.graph = g;
-  return s;
 }
