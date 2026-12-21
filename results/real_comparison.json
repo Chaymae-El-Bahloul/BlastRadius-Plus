@@ -1,0 +1,247 @@
+{
+  "dataset": "npm_echantillon_partiel_20261220",
+  "security": "constante 0.5 : pas de donnees Scorecard, composante sans effet sur le classement",
+  "popularity": "proxy : dependants directs bruites (pas de telechargements reels)",
+  "limits": "echantillon partiel, non connexe : ne permet pas de conclure sur tout npm",
+  "git_commit": "6119d90",
+  "seed": 42,
+  "runs": 20,
+  "p_values": [
+    0.35
+  ],
+  "n_packages": 68262,
+  "n_edges": 151597,
+  "n_vulnerable": 3764,
+  "budgets": [
+    0.001,
+    0.01,
+    0.03,
+    0.05
+  ],
+  "results": [
+    {
+      "strategy": "risque",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.2222,
+        "ci95": [
+          0.0,
+          0.5106
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.25,
+        "ci95": [
+          0.0,
+          0.5333
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.2778,
+        "ci95": [
+          0.0,
+          0.5652
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.4722,
+        "ci95": [
+          0.1389,
+          0.7308
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.2222,
+        "ci95": [
+          0.0,
+          0.5106
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.3333,
+        "ci95": [
+          0.0,
+          0.6222
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.4167,
+        "ci95": [
+          0.0,
+          0.6727
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.2222,
+        "ci95": [
+          0.0,
+          0.5106
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.4167,
+        "ci95": [
+          0.0,
+          0.6727
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.4167,
+        "ci95": [
+          0.0,
+          0.6727
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.0556,
+        "ci95": [
+          0.0,
+          0.1562
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 20,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.0556,
+        "ci95": [
+          0.0,
+          0.1562
+        ]
+      }
+    }
+  ]
+}
