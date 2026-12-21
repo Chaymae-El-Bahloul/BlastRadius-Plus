@@ -1,0 +1,922 @@
+{
+  "dataset": "npm_echantillon_partiel_20261220",
+  "security": "constante 0.5 : pas de donnees Scorecard, composante sans effet sur le classement",
+  "popularity": "proxy : dependants directs bruites (pas de telechargements reels)",
+  "limits": "echantillon partiel, non connexe : ne permet pas de conclure sur tout npm",
+  "git_commit": "6119d90",
+  "seed": 42,
+  "runs": 500,
+  "p_values": [
+    0.1,
+    0.2,
+    0.35,
+    0.5
+  ],
+  "n_packages": 68262,
+  "n_edges": 151597,
+  "n_vulnerable": 3764,
+  "budgets": [
+    0.001,
+    0.01,
+    0.03,
+    0.05
+  ],
+  "results": [
+    {
+      "strategy": "risque",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.0308,
+        "ci95": [
+          0.0035,
+          0.0696
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.094,
+        "ci95": [
+          0.0596,
+          0.1347
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.2239,
+        "ci95": [
+          0.1664,
+          0.2939
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.3128,
+        "ci95": [
+          0.2432,
+          0.3845
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.0325,
+        "ci95": [
+          0.0,
+          0.0952
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.0872,
+        "ci95": [
+          0.0182,
+          0.1689
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.1316,
+        "ci95": [
+          0.0557,
+          0.2146
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.1521,
+        "ci95": [
+          0.073,
+          0.2379
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.1009,
+        "ci95": [
+          0.0286,
+          0.1821
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.1385,
+        "ci95": [
+          0.064,
+          0.2219
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.1641,
+        "ci95": [
+          0.0857,
+          0.2504
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.0017,
+        "ci95": [
+          0.0,
+          0.0055
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.0085,
+        "ci95": [
+          0.0017,
+          0.0172
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.0291,
+        "ci95": [
+          0.0158,
+          0.0433
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.1,
+      "protected_pct": {
+        "mean": 0.0496,
+        "ci95": [
+          0.031,
+          0.0691
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.0438,
+        "ci95": [
+          0.0061,
+          0.0989
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.1073,
+        "ci95": [
+          0.0616,
+          0.1629
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.2568,
+        "ci95": [
+          0.1659,
+          0.3656
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.3701,
+        "ci95": [
+          0.2665,
+          0.4714
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.0634,
+        "ci95": [
+          0.0,
+          0.1792
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.1526,
+        "ci95": [
+          0.0324,
+          0.2831
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.2024,
+        "ci95": [
+          0.0808,
+          0.3283
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.2281,
+        "ci95": [
+          0.1048,
+          0.3515
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.1662,
+        "ci95": [
+          0.0425,
+          0.2953
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.2205,
+        "ci95": [
+          0.0986,
+          0.3426
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.2447,
+        "ci95": [
+          0.1243,
+          0.3646
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.0015,
+        "ci95": [
+          0.0,
+          0.0051
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.0091,
+        "ci95": [
+          0.0029,
+          0.0174
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.0302,
+        "ci95": [
+          0.018,
+          0.0446
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.2,
+      "protected_pct": {
+        "mean": 0.0498,
+        "ci95": [
+          0.0339,
+          0.0674
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.0567,
+        "ci95": [
+          0.0067,
+          0.1263
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.1146,
+        "ci95": [
+          0.0586,
+          0.1877
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.2809,
+        "ci95": [
+          0.1562,
+          0.4272
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.4484,
+        "ci95": [
+          0.308,
+          0.5665
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.0945,
+        "ci95": [
+          0.0,
+          0.2577
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.2191,
+        "ci95": [
+          0.0468,
+          0.3823
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.3035,
+        "ci95": [
+          0.1325,
+          0.4528
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.3325,
+        "ci95": [
+          0.1656,
+          0.4769
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.2393,
+        "ci95": [
+          0.0668,
+          0.3978
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.33,
+        "ci95": [
+          0.1616,
+          0.4765
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.3526,
+        "ci95": [
+          0.1874,
+          0.4944
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.0013,
+        "ci95": [
+          0.0,
+          0.0044
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.0101,
+        "ci95": [
+          0.0041,
+          0.0179
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.0315,
+        "ci95": [
+          0.0193,
+          0.0458
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.35,
+      "protected_pct": {
+        "mean": 0.0479,
+        "ci95": [
+          0.0333,
+          0.0644
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.069,
+        "ci95": [
+          0.009,
+          0.1542
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.1241,
+        "ci95": [
+          0.0579,
+          0.2138
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.2999,
+        "ci95": [
+          0.1506,
+          0.4661
+        ]
+      }
+    },
+    {
+      "strategy": "risque",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.4951,
+        "ci95": [
+          0.3374,
+          0.6209
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.1143,
+        "ci95": [
+          0.0,
+          0.3049
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.2697,
+        "ci95": [
+          0.0623,
+          0.4513
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.3657,
+        "ci95": [
+          0.1696,
+          0.5212
+        ]
+      }
+    },
+    {
+      "strategy": "centralite",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.4088,
+        "ci95": [
+          0.2211,
+          0.5589
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.2913,
+        "ci95": [
+          0.0842,
+          0.4691
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.4099,
+        "ci95": [
+          0.2113,
+          0.5602
+        ]
+      }
+    },
+    {
+      "strategy": "popularite",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.4347,
+        "ci95": [
+          0.2363,
+          0.5797
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.001,
+      "budget_nodes": 68,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.0011,
+        "ci95": [
+          0.0,
+          0.0038
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.01,
+      "budget_nodes": 683,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.0097,
+        "ci95": [
+          0.0044,
+          0.0162
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.03,
+      "budget_nodes": 2048,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.0313,
+        "ci95": [
+          0.0208,
+          0.0445
+        ]
+      }
+    },
+    {
+      "strategy": "aleatoire",
+      "budget": 0.05,
+      "budget_nodes": 3413,
+      "runs": 500,
+      "p": 0.5,
+      "protected_pct": {
+        "mean": 0.0475,
+        "ci95": [
+          0.0342,
+          0.0636
+        ]
+      }
+    }
+  ]
+}
