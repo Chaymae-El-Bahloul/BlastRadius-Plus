@@ -7,6 +7,10 @@ OUT.mkdir(parents=True, exist_ok=True)
 edges = (
     pl.read_csv(RAW / "edges_sample.csv")
     .drop_nulls()
+    .filter(
+        (pl.col("source_name") != "-") &
+        (pl.col("target_name") != "-")
+    )
     .filter(pl.col("source_name") != pl.col("target_name"))
     .unique()
     .select(
