@@ -8,6 +8,7 @@ Choix à connaître (à reprendre dans le rapport) :
   - listes tronquées : dépendants (500), paquets audités (200), étapes de la timeline (100 par étape).
 """
 import os
+import threading
 from collections import deque
 from functools import lru_cache
 from pathlib import Path
@@ -34,7 +35,7 @@ class _State:
 
 
 @lru_cache(maxsize=1)
-def _state():
+def _load_state():
     s = _State()
     s.eco, s.ids = load_ecosystem(_data_dir())
     s.index = {pid: i for i, pid in enumerate(s.ids)}
@@ -52,6 +53,18 @@ def _state():
     for r in vul.iter_rows(named=True):
         s.vulns.setdefault(r["package_id"], []).append(r)
     return s
+
+
+_LOCK = threading.Lock()
+
+
+def _state():
+    """Le verrou évite que les premières requêtes simultanées chargent chacune les Parquet."""
+    with _LOCK:
+        return _load_state()
+
+
+_state.cache_clear = _load_state.cache_clear
 
 
 def _find(package_id):
@@ -139,7 +152,7 @@ def get_graph(top=40, per_node=3):
         keep.update(deps)
     nodes = [{"id": s.ids[i], "name": s.names[i], "risk_score": float(s.pagerank[i] / s.top),
               "dependents_transitive": _transitive(i)} for i in sorted(keep)]
-    edges = [{"source": s.names[v], "target": s.names[u]}
+    edges = [{"source": s.ids[v], "target": s.ids[u]}
              for u in keep for v in s.eco.adj[u] if v in keep]      # source DEPENDS_ON target
     return {"nodes": nodes, "edges": edges}
 
@@ -173,13 +186,13 @@ def simulate(strategy, budget, p, seed, runs, source=None):
     ex = int(np.argmax(base))            # l'exécution montrée : celle dont la cascade sans audit est la plus grande
     _, steps = _cascade(eco.adj, aud, origins[ex], p, np.random.default_rng(seed + 1000 + ex), keep_steps=True)
     return {"strategy": strategy, "budget": budget, "p": p, "seed": seed, "runs": runs,
-            "audited": [s.names[int(i)] for i in audited[:MAX_AUDITED]],
-            "origin_example": s.names[int(origins[ex])],
+            "audited": [s.ids[int(i)] for i in audited[:MAX_AUDITED]],
+            "origin_example": s.ids[int(origins[ex])],
             "mean_compromised_without_audit": float(base.mean()),
             "mean_compromised_with_audit": float(with_.mean()),
             "protection": float(prot),
             "ci_low": float(np.percentile(pb, 2.5)), "ci_high": float(np.percentile(pb, 97.5)),
-            "timeline": [[s.names[int(i)] for i in step[:MAX_STEP]] for step in steps]}
+            "timeline": [[s.ids[int(i)] for i in step[:MAX_STEP]] for step in steps]}
 
 
 def patch_diffusion(package, q, seed):
@@ -190,6 +203,12 @@ def patch_diffusion(package, q, seed):
 
 
 def compare(p, seed, runs=50, budgets=None):
+    """Résultat gardé en mémoire : le calcul est long sur le graphe complet."""
+    return _compare(str(_data_dir()), p, seed, runs, tuple(budgets) if budgets else None)
+
+
+@lru_cache(maxsize=8)
+def _compare(data_dir, p, seed, runs, budgets):
     """Courbes protection (en aval) contre budget pour les 4 stratégies, mêmes origines pour toutes."""
     s = _state()
     eco, n = s.eco, s.eco.n

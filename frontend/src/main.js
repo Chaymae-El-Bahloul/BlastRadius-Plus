@@ -7,6 +7,7 @@ import * as cascade from "./views/cascade.js";
 import * as compare from "./views/compare.js";
 import * as patch from "./views/patch.js";
 import { startDemo } from "./demo.js";
+import { api, DEMO } from "./api.js";
 
 const views = {
   overview: { mod: overview, icon: "home", short: "Control Center", title: "Control Center", sub: "Centre de contrôle de l'écosystème npm" },
@@ -31,8 +32,8 @@ setInterval(() => ($("clock").textContent = new Date().toLocaleTimeString("fr-FR
 
 function setSync(ok) {
   $("sync").classList.toggle("off", !ok);
-  $("sync").querySelector("span").textContent = ok ? "Données synchronisées" : "API hors ligne";
-  $("apistate").textContent = ok ? "En ligne" : "Hors ligne";
+  $("sync").querySelector("span").textContent = DEMO ? "Mode démonstration" : ok ? "Données synchronisées" : "Erreur API";
+  $("apistate").textContent = DEMO ? "Non utilisée" : ok ? "En ligne" : "Erreur";
   $("apistate").className = ok ? "ok" : "ko";
 }
 
@@ -44,18 +45,19 @@ async function show() {
   $("sub").textContent = v.sub;
   if (cleanup) cleanup();
   cleanup = null;
-  root.innerHTML = "";
+  root.innerHTML = '<p class="muted">Chargement des données…</p>';
   try {
     cleanup = (await v.mod.render(root)) ?? null;
     setSync(true);
   } catch (err) {
     setSync(false);
-    root.innerHTML = `<div class="error"><b>Impossible de joindre l'API.</b><br>
-      Lance-la avec : <code>uvicorn blastradius.api.main:app --reload</code><br><small>${err.message}</small></div>`;
+    root.innerHTML = `<div class="error"><b>Impossible de charger les données.</b><br>
+      Lance l'API avec : <code>uvicorn blastradius.api.main:app --reload --app-dir src --port 8001</code><br><small></small></div>`;
+    root.querySelector("small").textContent = err.message;
   }
 }
 
-$("refresh").onclick = show;
+$("refresh").onclick = () => { api.refresh(); show(); };
 $("demo")?.addEventListener("click", startDemo);
 $("theme").onclick = () => {
   const d = document.documentElement;
