@@ -1,13 +1,11 @@
 import "./style.css";
 import { icon } from "./graphview.js";
-// Charge automatiquement les vues présentes dans src/views (une vue manquante ne casse plus l'interface)
-const mods = import.meta.glob("./views/*.js", { eager: true });
-const m = (n) =>
-  mods[`./views/${n}.js`] ?? {
-    render: async (r) => { r.innerHTML = `<div class="error"><b>Vue « ${n} » introuvable.</b><br>Crée le fichier <code>src/views/${n}.js</code></div>`; },
-  };
-const overview = m("overview"), search = m("search"), toprisk = m("toprisk"),
-  cascade = m("cascade"), compare = m("compare"), patch = m("patch");
+import * as overview from "./views/overview.js";
+import * as search from "./views/search.js";
+import * as toprisk from "./views/toprisk.js";
+import * as cascade from "./views/cascade.js";
+import * as compare from "./views/compare.js";
+import * as patch from "./views/patch.js";
 import { startDemo } from "./demo.js";
 
 const views = {
@@ -48,14 +46,12 @@ async function show() {
   cleanup = null;
   root.innerHTML = "";
   try {
-    const fn = v.mod.render ?? v.mod.default ?? v.mod.mount ?? v.mod.init ??
-      v.mod[Object.keys(v.mod).find((k) => /^(render|show|init|mount|load)/i.test(k) && typeof v.mod[k] === "function")];
-    if (typeof fn !== "function") throw new Error(`La vue « ${key} » n'exporte aucune fonction de rendu. Exports trouvés : ${Object.keys(v.mod).join(", ") || "aucun"}`);
-    cleanup = (await fn(root)) ?? null;
+    cleanup = (await v.mod.render(root)) ?? null;
     setSync(true);
   } catch (err) {
     setSync(false);
-    root.innerHTML = `<div class="error"><b>Erreur dans la vue.</b><br><small>${err.message}</small><br><br>Si c'est un problème réseau, lance l'API : <code>uvicorn blastradius.api.main:app --reload</code></div>`;
+    root.innerHTML = `<div class="error"><b>Impossible de joindre l'API.</b><br>
+      Lance-la avec : <code>uvicorn blastradius.api.main:app --reload</code><br><small>${err.message}</small></div>`;
   }
 }
 

@@ -1,11 +1,10 @@
-
 """Point d'entrée de l'API.
 
 Lancer : uvicorn blastradius.api.main:app --reload --port 8001
 Docs   : http://localhost:8001/docs
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import data_source
@@ -29,6 +28,15 @@ app.add_middleware(
 @app.get("/")
 def root():
     return {"message": "BlastRadius+ API", "docs": "/docs"}
+
+
+@app.get("/api/stats")
+def api_stats():
+    """Totaux réels de l'écosystème ; 404 si results/metrics.parquet est absent."""
+    s = data_source.stats()
+    if s is None:
+        raise HTTPException(status_code=404, detail="results/metrics.parquet introuvable")
+    return s
 
 
 @app.get("/api/top-risk")

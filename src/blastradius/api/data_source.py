@@ -2,8 +2,6 @@
 
 Utilise les fichiers de results/ (produits par la simulation de Samah et le traitement de Khadija)
 quand ils existent ; sinon, retombe sur les données simulées de mock_data.py.
-Si la variable d'environnement BLASTRADIUS_DATA est définie (dossier des Parquet), les données
-RÉELLES sont lues et calculées par real_source.py (voir le bloc à la fin du fichier).
 Formats attendus : voir docs/API_CONTRACT.md et results/examples/.
 """
 
@@ -106,15 +104,15 @@ def top_risk_real(limit: int = 50, include_paths: bool = False):
     }
 
 
-# --- Données réelles : activées par BLASTRADIUS_DATA (dossier des Parquet) ---
-if os.environ.get("BLASTRADIUS_DATA"):
-    from . import real_source as _real
-
-    get_package = _real.get_package
-    get_dependents = _real.get_dependents
-    top_risk = _real.top_risk
-    get_vulnerabilities = _real.get_vulnerabilities
-    get_graph = _real.get_graph
-    simulate = _real.simulate
-    compare = _real.compare
-    patch_diffusion = _real.patch_diffusion
+def stats():
+    """Chiffres globaux de l'écosystème (depuis metrics.parquet). None si absent."""
+    rows = _metrics()
+    if rows is None:
+        return None
+    lv = Counter(r["level"] for r in rows)
+    return {
+        "packages_total": len(rows),                          # identifiants, chemins inclus
+        "packages": sum(not r["is_path"] for r in rows),      # paquets sans chemins
+        "edges": sum(r["dependents"] for r in rows),          # chaque arête compte une fois (dépendants directs)
+        "levels": {k: lv.get(k, 0) for k in ("critical", "high", "medium", "low")},
+    }

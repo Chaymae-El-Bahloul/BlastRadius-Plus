@@ -15,13 +15,15 @@ class Package(BaseModel):
     dependents_direct: int
     dependents_transitive: int
     vulnerability: float = Field(ge=0, le=1)
-    security: float | None = Field(default=None, ge=0, le=1)  # None : pas de données Scorecard
+    security: float = Field(ge=0, le=1)
 
 
 class Vulnerability(BaseModel):
     vuln_id: str
-    severity: float | None = None  # None : score CVSS indisponible (jamais 0)
-    fixed_version: str | None = None  # None : version corrigée inconnue
+    severity: float | None = None  # score CVSS ; None si indisponible (jamais remplacé par 0)
+    severity_label: str | None = None  # CRITICAL, HIGH, MODERATE, LOW
+    fixed_version: str | None = None
+    disclosed: str | None = None
 
 
 class VulnerabilityRow(Vulnerability):
@@ -30,8 +32,8 @@ class VulnerabilityRow(Vulnerability):
 
 class PackageDetail(Package):
     dependencies: list[str]  # paquets dont celui-ci dépend (a DEPENDS_ON b)
-    latest_version: str | None = None  # None : version inconnue
-    scorecard: float | None = None  # score OpenSSF (0 à 10) ; None : non collecté
+    latest_version: str = "1.0.0"
+    scorecard: float = 0  # score OpenSSF (0 à 10)
     vulnerabilities: list[Vulnerability] = []
 
 

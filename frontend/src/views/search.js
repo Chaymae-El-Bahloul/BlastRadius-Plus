@@ -1,54 +1,64 @@
-import { NODES, EDGES, byId, dependentsOf, dependenciesOf, nDependents, pct } from "../data.js";
-import { mountGraph, riskColor, riskLabel, COLORS } from "../graphview.js";
-import { legend } from "../ui.js";
+import { api, getPackage, getDependents, getDependencies } from '../api.js';
+import { mount, riskColor, riskLabel, COLORS } from '../graphview.js';
+import { buildGraph } from '../graphutil.js';
+
+const pct = v => (v == null ? '-' : `${Math.round(v * 100)}%`);
 
 export async function render(root) {
+  const ov = await api.overview();
   root.innerHTML = `
+  <div class="controls">
+    <label>Recherche<input id="q" placeholder="nom du paquet"></label>
+    <label>Niveau de risque<select id="lvl">
+      <option value="all">Tous</option><option value="high">Élevé</option>
+      <option value="mid">Moyen</option><option value="low">Faible</option></select></label>
+  </div>
   <div class="explorer">
-    <section class="panel">
-      <div class="controls">
-        <label>Recherche<input id="q" placeholder="ex : lodash" /></label>
-        <label>Niveau<select id="lvl"><option value="">Tous</option><option value="h">Élevé</option><option value="m">Moyen</option><option value="l">Faible</option></select></label>
-        <span class="muted" id="count"></span>
-        <span class="zoom" style="margin-left:auto"><button id="zi">+</button><button id="zo">−</button><button id="zr">⟲</button></span>
-      </div>
-      <div class="graph" id="g"></div>
-      ${legend([[COLORS.center, "Paquet sélectionné"], [COLORS.dependent, "Dépendants"], [COLORS.dependency, "Dépendances"]])}
-      <table style="margin-top:12px"><thead><tr><th>Paquet</th><th>Risque</th><th>Dépendants</th></tr></thead><tbody id="rows"></tbody></table>
-    </section>
-    <section class="panel v fiche" id="fiche"><h3>Fiche détaillée</h3><p class="muted">Clique sur un paquet dans la liste ou dans le graphe.</p></section>
+    <div class="panel"><div class="graph" id="g"></div>
+      <div class="legend"><span><i class="dot" style="background:#ef4444"></i>Élevé</span>
+        <span><i class="dot" style="background:#8b5cf6"></i>Moyen</span>
+        <span><i class="dot" style="background:#38bdf8"></i>Faible</span>
+        <span><i class="dot" style="background:${COLORS.center}"></i>Sélectionné</span></div></div>
+    <div class="panel fiche" id="fiche"><h3>Fiche paquet</h3><p class="muted">Clique sur un nœud du graphe.</p></div>
   </div>`;
-  const $ = (s) => root.querySelector(s);
-  const level = (r) => (r >= 0.45 ? "h" : r >= 0.3 ? "m" : "l");
-  const nodes = NODES.map((n) => ({ id: n.id, risk: n.risk, size: 6 + nDependents(n.id) * 2.5 }));
-  const s = mountGraph($("#g"), { nodes, edges: EDGES });
-  $("#zi").onclick = s.zoomIn; $("#zo").onclick = s.zoomOut; $("#zr").onclick = s.reset;
 
-  function select(id) {
-    const dependents = new Set(dependentsOf[id]), deps = new Set(dependenciesOf[id]);
-    s.graph.forEachNode((n) => s.graph.setNodeAttribute(n, "color",
-      n === id ? COLORS.center : dependents.has(n) ? COLORS.dependent : deps.has(n) ? COLORS.dependency : "#334155"));
-    s.refresh();
+  const graph = buildGraph(ov);
+  const sigma = mount(root.querySelector('#g'), graph);
+  const state = { q: '', lvl: 'all', sel: null };
+  const byId = Object.fromEntries(ov.packages.map(p => [p.id, p]));
+  const lvlOf = r => riskLabel(r) === 'Élevé' ? 'high' : riskLabel(r) === 'Moyen' ? 'mid' : 'low';
+  const visible = id => {
     const p = byId[id];
-    const chips = (a) => a.length ? a.map((x) => `<span class="badge" style="--c:${riskColor(byId[x].risk)};cursor:pointer" data-go="${x}">${x}</span>`).join(" ") : '<span class="muted">aucun</span>';
-    $("#fiche").innerHTML = `<h3>${id}</h3>
-      <span class="badge" style="--c:${riskColor(p.risk)}">${riskLabel(p.risk)} · ${pct(p.risk)}%</span>
-      <h4>Dépendants (${dependents.size})</h4><div class="tags" style="flex-wrap:wrap">${chips([...dependents])}</div>
-      <h4>Dépendances (${deps.size})</h4><div class="tags" style="flex-wrap:wrap">${chips([...deps])}</div>
-      <p class="muted" style="margin-top:14px">Si ce paquet est compromis, ses ${dependents.size} dépendants directs sont exposés.</p>`;
-    $("#fiche").querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => select(b.dataset.go)));
-  }
-  s.on("clickNode", ({ node }) => select(node));
+    return (!state.q || p.name.toLowerCase().includes(state.q)) && (state.lvl === 'all' || lvlOf(p.risk) === state.lvl);
+  };
 
-  function draw() {
-    const q = $("#q").value.trim().toLowerCase(), l = $("#lvl").value;
-    const list = [...NODES].sort((a, b) => b.risk - a.risk).filter((n) => n.id.includes(q) && (!l || level(n.risk) === l));
-    $("#count").textContent = `${list.length} résultat(s)`;
-    $("#rows").innerHTML = list.map((n) => `<tr class="clickable" data-id="${n.id}"><td><b>${n.id}</b></td>
-      <td><span class="badge" style="--c:${riskColor(n.risk)}">${riskLabel(n.risk)} · ${pct(n.risk)}%</span></td><td>${nDependents(n.id)}</td></tr>`).join("");
+  sigma.setSetting('nodeReducer', (id, a) => {
+    if (!visible(id)) return { ...a, hidden: true };
+    return id === state.sel ? { ...a, color: COLORS.center, size: a.size + 4, zIndex: 2 } : a;
+  });
+  sigma.setSetting('edgeReducer', (e, a) =>
+    visible(graph.source(e)) && visible(graph.target(e)) ? a : { ...a, hidden: true });
+
+  async function select(id) {
+    state.sel = id;
+    sigma.refresh();
+    const [p, deps, dependsOn] = await Promise.all([getPackage(id), getDependents(id), getDependencies(id)]);
+    const list = arr => arr.length ? arr.map(x => `<li>${x.name}</li>`).join('') : '<li class="muted">Aucun</li>';
+    root.querySelector('#fiche').innerHTML = `
+      <h3>${p.name}</h3>
+      <span class="badge" style="--c:${riskColor(p.risk_score)}">${riskLabel(p.risk_score)} · ${pct(p.risk_score)}</span>
+      <p class="muted">Dépendants : ${p.dependents_direct} directs, ${p.dependents_transitive} transitifs<br>
+        Vulnérabilité : ${pct(p.vulnerability)} · Sécurité : ${pct(p.security)}</p>
+      <h4>Dépendants directs</h4><ul>${list(deps)}</ul>
+      <h4>Dépend de</h4><ul>${list(dependsOn)}</ul>
+      <h4>Vulnérabilités</h4>
+      ${p.vulnerabilities?.length ? p.vulnerabilities.map(v =>
+        `<div class="alert"><b>${v.vuln_id}</b><span>sévérité ${v.severity}</span><em>corrigée en ${v.fixed_version}</em></div>`).join('')
+        : '<p class="muted">Aucune vulnérabilité connue.</p>'}`;
   }
-  $("#q").oninput = draw; $("#lvl").onchange = draw;
-  $("#rows").onclick = (e) => { const tr = e.target.closest("tr"); if (tr) select(tr.dataset.id); };
-  draw();
-  return () => s.kill();
+
+  sigma.on('clickNode', ({ node }) => select(node));
+  root.querySelector('#q').oninput = e => { state.q = e.target.value.trim().toLowerCase(); sigma.refresh(); };
+  root.querySelector('#lvl').onchange = e => { state.lvl = e.target.value; sigma.refresh(); };
+  return () => sigma.kill();
 }

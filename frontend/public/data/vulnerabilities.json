@@ -1,0 +1,7 @@
+[
+  {"pkg":"flatmap-stream","cve":"MOCK-FLATMAP-STREAM-1","severity":"Critique","fix":"1.2.1"},
+  {"pkg":"event-stream","cve":"MOCK-EVENT-STREAM-1","severity":"Critique","fix":"1.1.1"},
+  {"pkg":"flatmap-stream","cve":"MOCK-FLATMAP-STREAM-2","severity":"Critique","fix":"1.2.2"},
+  {"pkg":"event-stream","cve":"MOCK-EVENT-STREAM-2","severity":"Élevée","fix":"1.1.2"},
+  {"pkg":"flatmap-stream","cve":"MOCK-FLATMAP-STREAM-3","severity":"Élevée","fix":"1.2.3"}
+]

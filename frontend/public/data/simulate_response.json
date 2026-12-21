@@ -1,0 +1,22 @@
+{
+  "strategy": "weighted_risk",
+  "budget": 0.12,
+  "p": 0.4,
+  "seed": 7,
+  "runs": 30,
+  "audited": [
+    "flatmap-stream",
+    "ms"
+  ],
+  "origin_example": "lodash",
+  "mean_compromised_without_audit": 2.2,
+  "mean_compromised_with_audit": 2.2,
+  "protection": 0.0,
+  "ci_low": 0.0,
+  "ci_high": 0.0,
+  "timeline": [
+    [
+      "lodash"
+    ]
+  ]
+}
