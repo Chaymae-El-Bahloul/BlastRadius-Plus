@@ -1,5 +1,7 @@
 """Source de données de l'API.
 
+Si BLASTRADIUS_DATA est défini : real_source.py uniquement, sans repli (une erreur reste visible).
+Sinon :
 Utilise les fichiers de results/ (produits par la simulation de Samah et le traitement de Khadija)
 quand ils existent ; sinon, retombe sur les données simulées de mock_data.py.
 Formats attendus : voir docs/API_CONTRACT.md et results/examples/.
@@ -26,33 +28,58 @@ def _load(name: str):
     return None
 
 
+def _real():
+    """Module real_source si BLASTRADIUS_DATA est défini, sinon None."""
+    if not os.environ.get("BLASTRADIUS_DATA"):
+        return None
+    from . import real_source
+
+    return real_source
+
+
 def get_graph() -> dict:
+    if real := _real():
+        return real.get_graph()
     return _load("graph.json") or mock.get_graph()
 
 
 def top_risk(limit: int = 10) -> list[dict]:
+    if real := _real():
+        return real.top_risk(limit)
     rows = _load("top_risk.json")
     return rows[:limit] if rows else mock.top_risk(limit)
 
 
 def get_vulnerabilities(limit: int = 20) -> list[dict]:
+    if real := _real():
+        return real.get_vulnerabilities(limit)
     rows = _load("vulnerabilities.json")
     return rows[:limit] if rows else mock.get_vulnerabilities(limit)
 
 
 def compare(p: float, seed: int, runs: int = 50, budgets=None) -> dict:
+    if real := _real():
+        return real.compare(p, seed, runs, budgets)
     return _load("compare.json") or mock.compare(p, seed, runs, budgets)
 
 
 def patch_diffusion(package: str, q: float, seed: int):
+    if real := _real():
+        return real.patch_diffusion(package, q, seed)
     d = _load("patch_diffusion.json")
     return d if d and d.get("package") == package else mock.patch_diffusion(package, q, seed)
 
 
-# Pas encore branchés sur des fichiers : restent sur les données simulées (puis Neo4j)
-get_package = mock.get_package
-get_dependents = mock.get_dependents
-simulate = mock.simulate
+def get_package(package_id: str):
+    return (_real() or mock).get_package(package_id)
+
+
+def get_dependents(package_id: str, transitive: bool = False):
+    return (_real() or mock).get_dependents(package_id, transitive)
+
+
+def simulate(strategy, budget, p, seed, runs=50, source=None):
+    return (_real() or mock).simulate(strategy, budget, p, seed, runs, source=source)
 
 
 @lru_cache(maxsize=1)

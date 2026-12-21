@@ -1,7 +1,7 @@
 import { api } from '../api.js';
 import { riskColor, riskLabel } from '../graphview.js';
 
-const pct = v => `${Math.round(v * 100)}%`;
+const pct = v => (v == null ? '-' : `${Math.round(v * 100)}%`);
 
 export async function render(root) {
   const ov = await api.overview();
@@ -14,7 +14,7 @@ export async function render(root) {
         <td style="min-width:150px"><div class="track"><div style="width:${p.risk_score * 100}%;background:${riskColor(p.risk_score)}"></div></div><small class="muted">${pct(p.risk_score)}</small></td>
         <td><span class="badge" style="--c:${riskColor(p.risk_score)}">${riskLabel(p.risk_score)}</span></td>
         <td>${pct(p.vulnerability)}</td><td>${pct(p.security)}</td>
-        <td>${p.dependents_direct}</td><td>${p.dependents_transitive}</td></tr>`).join('')}
+        <td>${p.dependents_direct ?? '-'}</td><td>${p.dependents_transitive ?? '-'}</td></tr>`).join('')}
     </tbody>
   </table>`;
 }

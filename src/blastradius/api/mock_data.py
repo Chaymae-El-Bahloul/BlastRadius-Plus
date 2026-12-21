@@ -118,6 +118,7 @@ def _package(name: str) -> dict:
 
 
 def get_package(name: str) -> dict | None:
+    name = name.removeprefix("npm:")
     if name not in _NODES:
         return None
     return {
@@ -136,6 +137,7 @@ def get_vulnerabilities(limit: int = 20) -> list[dict]:
 
 
 def get_dependents(name: str, transitive: bool = False) -> dict | None:
+    name = name.removeprefix("npm:")
     if name not in _NODES:
         return None
     deps = _TRANS[name] if transitive else sorted(_DEPENDENTS[name])
@@ -208,6 +210,7 @@ def _mean_ci(values: list[float]) -> tuple[float, float, float]:
 
 def simulate(strategy: str, budget: float, p: float, seed: int, runs: int = 50, source: str | None = None) -> dict:
     rng = random.Random(seed)
+    source = source.removeprefix("npm:") if source else None
     k = max(1, math.ceil(budget * len(_NODES)))
     audited = set(_ranking(strategy, rng)[:k])
 
@@ -263,6 +266,7 @@ def compare(p: float, seed: int, runs: int = 50, budgets: list[float] | None = N
 # ---------- diffusion du correctif (RQ2) ----------
 
 def patch_diffusion(package: str, q: float, seed: int) -> dict | None:
+    package = package.removeprefix("npm:")
     if package not in _NODES:
         return None
     rng = random.Random(seed)

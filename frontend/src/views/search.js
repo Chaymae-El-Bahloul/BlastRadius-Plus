@@ -42,19 +42,25 @@ export async function render(root) {
   async function select(id) {
     state.sel = id;
     sigma.refresh();
-    const [p, deps, dependsOn] = await Promise.all([getPackage(id), getDependents(id), getDependencies(id)]);
+    let p, deps, dependsOn;
+    try {
+      [p, deps, dependsOn] = await Promise.all([getPackage(id), getDependents(id), getDependencies(id)]);
+    } catch (err) {
+      root.querySelector('#fiche').textContent = `Fiche indisponible pour ${id} (erreur ${err.message})`;
+      return;
+    }
     const list = arr => arr.length ? arr.map(x => `<li>${x.name}</li>`).join('') : '<li class="muted">Aucun</li>';
     root.querySelector('#fiche').innerHTML = `
       <h3>${p.name}</h3>
       <span class="badge" style="--c:${riskColor(p.risk_score)}">${riskLabel(p.risk_score)} · ${pct(p.risk_score)}</span>
-      <p class="muted">Dépendants : ${p.dependents_direct} directs, ${p.dependents_transitive} transitifs<br>
+      <p class="muted">Dépendants : ${p.dependents_direct ?? '-'} directs, ${p.dependents_transitive ?? '-'} transitifs<br>
         Vulnérabilité : ${pct(p.vulnerability)} · Sécurité : ${pct(p.security)}</p>
       <h4>Dépendants directs</h4><ul>${list(deps)}</ul>
       <h4>Dépend de</h4><ul>${list(dependsOn)}</ul>
       <h4>Vulnérabilités</h4>
       ${p.vulnerabilities?.length ? p.vulnerabilities.map(v =>
-        `<div class="alert"><b>${v.vuln_id}</b><span>sévérité ${v.severity}</span><em>corrigée en ${v.fixed_version}</em></div>`).join('')
-        : '<p class="muted">Aucune vulnérabilité connue.</p>'}`;
+        `<div class="alert"><b>${v.vuln_id}</b><span>sévérité ${v.severity ?? 'inconnue'}</span><em>corrigée en ${v.fixed_version ?? '-'}</em></div>`).join('')
+        : p.vulnerabilities ? '<p class="muted">Aucune vulnérabilité connue.</p>' : '<p class="muted">Information non disponible.</p>'}`;
   }
 
   sigma.on('clickNode', ({ node }) => select(node));

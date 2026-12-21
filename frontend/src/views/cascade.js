@@ -1,8 +1,8 @@
-import { api, STRATEGY_NAMES } from '../api.js';
+import { api, DEMO, STRATEGY_NAMES } from '../api.js';
 import { mount, COLORS } from '../graphview.js';
 import { buildGraph } from '../graphutil.js';
 
-const pct = v => `${Math.round(v * 100)}%`;
+const pct = v => `${+(v * 100).toFixed(1)}%`;
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7);
 
 function auditSet(ov, strat, budget, origin) {
@@ -45,6 +45,7 @@ export async function render(root) {
     <label>Budget<select id="bud">${budgets.map(b => `<option value="${b}">${pct(b)}</option>`).join('')}</select></label>
     <button id="run">Lancer la simulation</button>
   </div>
+  <p class="muted" id="note"></p>
   <div class="cards" id="cards"></div>
   <div class="panel"><div class="graph" id="g" style="height:420px"></div>
     <div class="legend">
@@ -66,34 +67,55 @@ export async function render(root) {
     sigma.refresh();
   };
 
-  root.querySelector('#run').onclick = () => {
+  root.querySelector('#note').textContent = DEMO
+    ? 'Démonstration : cascade calculée dans le navigateur.'
+    : 'Résultats de POST /api/simulate. Le graphe peut ne montrer qu\'une partie des paquets touchés.';
+  const names = Object.fromEntries(ov.packages.map(p => [p.id, p.name]));
+  const name = id => names[id] ?? id.replace(/^npm:/, '');
+  const card = (label, value, extra = '') => `<div class="card ${extra}"><span>${label}</span><b>${value}</b></div>`;
+
+  // Demonstration seulement : sans API
+  function local(origin, strategy, budget) {
+    const audited = auditSet(ov, strategy, budget, origin);
+    const without = cascade(ov, origin, new Set());
+    const withA = cascade(ov, origin, audited);
+    const n0 = without.seen.size - 1, n1 = withA.seen.size - 1;
+    return { audited: [...audited], mean_compromised_without_audit: n0, mean_compromised_with_audit: n1,
+      protection: n0 ? (n0 - n1) / n0 : 0, timeline: withA.steps };
+  }
+
+  let run = 0;
+  root.querySelector('#run').onclick = async () => {
+    const current = ++run;
     timers.forEach(clearTimeout);
     timers = [];
     const origin = root.querySelector('#src').value;
-    const strat = root.querySelector('#strat').value;
+    const strategy = root.querySelector('#strat').value;
     const budget = Number(root.querySelector('#bud').value);
-    const audited = auditSet(ov, strat, budget, origin);
-    const without = cascade(ov, origin, new Set());
-    const withA = cascade(ov, origin, audited);
-    const nWithout = without.seen.size - 1, nWith = withA.seen.size - 1;
-    const local = nWithout ? (nWithout - nWith) / nWithout : 0;
-    const curve = ov.compare.curves.find(c => c.strategy === strat);
-    const mc = curve?.points.find(p => p.budget === budget)?.protection;
-
-    root.querySelector('#cards').innerHTML = `
-      <div class="card"><span>Compromis sans audit</span><b>${nWithout} / ${ov.packages.length - 1}</b></div>
-      <div class="card"><span>Compromis avec audit</span><b id="live">0 / ${ov.packages.length - 1}</b></div>
-      <div class="card"><span>Protection (cette origine)</span><b>${pct(local)}</b></div>
-      <div class="card"><span>Protection moyenne (Monte Carlo)</span><b>${mc == null ? '-' : pct(mc)}</b></div>
-      <div class="card wide"><span>Paquets audités</span><b style="font-size:1.05rem">${[...audited].join(', ') || 'aucun'}</b></div>`;
+    const cards = root.querySelector('#cards');
+    cards.innerHTML = card('Simulation', 'en cours...');
+    let r;
+    try {
+      r = DEMO ? local(origin, strategy, budget)
+        : await api.simulate({ strategy, budget, p: ov.compare.p, seed: ov.compare.seed, runs: ov.compare.runs, origin });
+    } catch (err) {
+      if (current === run) cards.innerHTML = card('Simulation impossible', `erreur ${Number(err.message) || 'réseau'}`, 'wide');
+      return;
+    }
+    if (current !== run) return;
+    const audited = new Set(r.audited);
+    const shown = r.audited.slice(0, 20).map(name).join(', ') + (r.audited.length > 20 ? ', ...' : '');
+    cards.innerHTML =
+      card('Compromis sans audit (moyenne)', +r.mean_compromised_without_audit.toFixed(2)) +
+      card('Compromis avec audit (moyenne)', +r.mean_compromised_with_audit.toFixed(2)) +
+      card('Protection (cette origine)', pct(r.protection)) +
+      card(`Paquets audités (${r.audited.length})`, shown || 'aucun', 'wide');
 
     const hit = new Set();
     paint(origin, audited, hit);
-    withA.steps.forEach((ids, i) => timers.push(setTimeout(() => {
+    r.timeline.forEach((ids, i) => timers.push(setTimeout(() => {
       ids.forEach(x => hit.add(x));
       paint(origin, audited, hit);
-      const live = root.querySelector('#live');
-      if (live) live.textContent = `${hit.size} / ${ov.packages.length - 1}`;
     }, 700 * (i + 1))));
   };
 

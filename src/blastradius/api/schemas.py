@@ -15,7 +15,7 @@ class Package(BaseModel):
     dependents_direct: int
     dependents_transitive: int
     vulnerability: float = Field(ge=0, le=1)
-    security: float = Field(ge=0, le=1)
+    security: float | None = Field(ge=0, le=1)
 
 
 class Vulnerability(BaseModel):
@@ -32,8 +32,8 @@ class VulnerabilityRow(Vulnerability):
 
 class PackageDetail(Package):
     dependencies: list[str]  # paquets dont celui-ci dépend (a DEPENDS_ON b)
-    latest_version: str = "1.0.0"
-    scorecard: float = 0  # score OpenSSF (0 à 10)
+    latest_version: str | None = "1.0.0"
+    scorecard: float | None = 0  # score OpenSSF (0 à 10)
     vulnerabilities: list[Vulnerability] = []
 
 
@@ -94,8 +94,8 @@ class PatchDiffusionResponse(BaseModel):
     q: float
     seed: int
     n_adopters: int
-    median_delay: float
-    p90_delay: float
+    median_delay: float | None
+    p90_delay: float | None
     delays: list[int]  # un délai (en pas de temps) par dépendant
 
 

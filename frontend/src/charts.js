@@ -46,7 +46,7 @@ export function lineChart(series, w = 640, h = 280) {
   const grid = [0, .25, .5, .75, 1].map(v => `
     <line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(124,141,181,.22)"/>
     <text x="${L - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end" ${MUTED}>${Math.round(v * 100)}%</text>`).join('');
-  const xl = xs.map(x => `<text x="${X(x)}" y="${h - 8}" font-size="11" text-anchor="middle" ${MUTED}>${Math.round(x * 100)}%</text>`).join('');
+  const xl = xs.map(x => `<text x="${X(x)}" y="${h - 8}" font-size="11" text-anchor="middle" ${MUTED}>${+(x * 100).toFixed(1)}%</text>`).join('');
   const lines = series.map(s => {
     const d = s.points.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(' ');
     return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5"/>` +

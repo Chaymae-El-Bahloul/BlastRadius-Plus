@@ -39,8 +39,8 @@ def api_stats():
     return s
 
 
-@app.get("/api/top-risk")
-def api_top_risk(limit: int = 50, include_paths: bool = False):
+@app.get("/api/top-risk/pagerank")
+def api_top_risk_pagerank(limit: int = 50, include_paths: bool = False):
     """Classement réel (results/metrics.parquet) ; sinon liste de démonstration."""
     return data_source.top_risk_real(limit, include_paths) or data_source.top_risk(limit)
 

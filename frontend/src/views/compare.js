@@ -2,7 +2,7 @@ import { api, STRATEGY_NAMES } from '../api.js';
 import { lineChart } from '../charts.js';
 
 const COLORS = { weighted_risk: '#38bdf8', centrality: '#8b5cf6', popularity: '#f59e0b', random: '#8fa0c8' };
-const pct = v => `${Math.round(v * 100)}%`;
+const pct = v => `${+(v * 100).toFixed(1)}%`;
 const name = s => STRATEGY_NAMES[s] ?? s;
 
 export async function render(root) {
