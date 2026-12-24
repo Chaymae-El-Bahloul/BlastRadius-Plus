@@ -35,10 +35,14 @@ function cascade(ov, origin, audited) {
 
 export async function render(root) {
   const ov = await api.overview();
+  if (!ov.compare) {
+    root.innerHTML = '<div class="error"><b>Simulation indisponible sans les fichiers Parquet.</b><br>Relancez l\'API avec <code>BLASTRADIUS_DATA</code>.</div>';
+    return;
+  }
   const budgets = [...new Set(ov.compare.curves.flatMap(c => c.points.map(p => p.budget)))].sort((a, b) => a - b);
   root.innerHTML = `
   <div class="controls">
-    <label>Paquet compromis<select id="src">${[...ov.packages].sort((a, b) => b.dependents - a.dependents)
+    <label>Nœud compromis<select id="src">${[...ov.packages].sort((a, b) => b.dependents - a.dependents)
       .map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select></label>
     <label>Stratégie d'audit<select id="strat">${ov.compare.curves
       .map(c => `<option value="${c.strategy}">${STRATEGY_NAMES[c.strategy] ?? c.strategy}</option>`).join('')}</select></label>
@@ -68,8 +72,8 @@ export async function render(root) {
   };
 
   root.querySelector('#note').textContent = DEMO
-    ? 'Démonstration : cascade calculée dans le navigateur.'
-    : 'Résultats de POST /api/simulate. Le graphe peut ne montrer qu\'une partie des paquets touchés.';
+    ? 'Démonstration : données fictives, cascade calculée dans le navigateur.'
+    : `Calcul en direct : p = ${ov.compare.p}, ${ov.compare.runs} répétitions, origine choisie. Ce n\'est pas le résultat de référence (500 répétitions). Le graphe ne montre qu\'une partie des nœuds.`;
   const names = Object.fromEntries(ov.packages.map(p => [p.id, p.name]));
   const name = id => names[id] ?? id.replace(/^npm:/, '');
   const card = (label, value, extra = '') => `<div class="card ${extra}"><span>${label}</span><b>${value}</b></div>`;
@@ -109,7 +113,7 @@ export async function render(root) {
       card('Compromis sans audit (moyenne)', +r.mean_compromised_without_audit.toFixed(2)) +
       card('Compromis avec audit (moyenne)', +r.mean_compromised_with_audit.toFixed(2)) +
       card('Protection (cette origine)', pct(r.protection)) +
-      card(`Paquets audités (${r.audited.length})`, shown || 'aucun', 'wide');
+      card(`Nœuds audités (${r.audited.length})`, shown || 'aucun', 'wide');
 
     const hit = new Set();
     paint(origin, audited, hit);

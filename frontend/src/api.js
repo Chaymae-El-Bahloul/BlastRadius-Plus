@@ -1,14 +1,15 @@
-import { HIGH } from './graphview.js';
-
 // Par defaut : API reelle uniquement, toute erreur est affichee.
 // Les JSON de /public/data ne servent qu'avec VITE_DEMO=1.
 // Chemins relatifs : vite.config.js les redirige vers le backend (port 8001)
 const API = import.meta.env.VITE_API_URL ?? '';
 export const DEMO = import.meta.env.VITE_DEMO === '1';
-const PATCH_PKG = import.meta.env.VITE_PATCH_PACKAGE ?? 'npm:lodash';
+const PATCH_PKG = import.meta.env.VITE_PATCH_PACKAGE ?? 'npm:@types/node';
 
 // Vrais endpoints du backend (verifier sur http://127.0.0.1:8001/docs)
 const ENDPOINTS = {
+  reference: '/api/reference',
+  status: '/api/status',
+  stats: '/api/stats',
   graph: '/api/graph',
   topRisk: '/api/top-risk?limit=5',
   compare: '/api/strategies/compare?p=0.3&seed=42&runs=30',
@@ -17,6 +18,7 @@ const ENDPOINTS = {
   pkg: id => `/api/packages/${encodeURIComponent(id)}`,
 };
 const STATIC = {
+  reference: '/data/reference.json',
   graph: '/data/graph.json', topRisk: '/data/top_risk.json', compare: '/data/compare.json',
   patch: '/data/patch_diffusion.json', vulns: '/data/vulnerabilities.json',
 };
@@ -35,8 +37,8 @@ async function fetchJson(url, ms = 180000, options = {}) {
   } finally { clearTimeout(t); }
 }
 
-async function load(key, valid) {
-  const url = DEMO ? STATIC[key] : API + ENDPOINTS[key];
+async function load(key, valid, live) {
+  const url = DEMO ? STATIC[key] : live ?? API + ENDPOINTS[key];
   let d;
   try { d = await fetchJson(url); }
   catch (e) { throw new Error(`${url} : ${e.name === 'AbortError' ? 'délai dépassé' : e.message}`); }
@@ -58,14 +60,39 @@ function normVuln(a) {
 
 let cache = null;
 
+export const patchCurve = patch => {
+  const known = patch.delays.filter(d => d != null);
+  const maxT = Math.ceil(known.reduce((m, d) => Math.max(m, d), 0)) + 1;
+  return Array.from({ length: maxT + 1 }, (_, t) =>
+    patch.n_adopters ? known.filter(d => d <= t).length / patch.n_adopters : 0);
+};
+
+// Mode réellement servi : 'demo' (données fictives), 'real' (Parquet) ou 'results' (fichiers officiels)
+export async function getMode() {
+  if (DEMO) return 'demo';
+  return (await fetchJson(API + ENDPOINTS.status)).mode;
+}
+
+export const getReference = () => load('reference', d => d?.runs > 0 && d?.nodes > 0).catch(() => null);
+
+export const getPatch = (pkg, q) => load('patch', d => Array.isArray(d?.delays),
+  `${API}/api/patch-diffusion?package=${encodeURIComponent(pkg)}&q=${q}&seed=42`);
+
 async function build() {
-  const [graph, top, cmp, patch, vulns] = await Promise.all([
-    load('graph', d => Array.isArray(d?.nodes) && Array.isArray(d?.edges)),
-    load('topRisk', d => Array.isArray(d)),
-    load('compare', d => Array.isArray(d?.curves)),
-    load('patch', d => Array.isArray(d?.delays)),
-    load('vulns', d => Array.isArray(d)),
+  const mode = await getMode();
+  // Chaque bloc échoue séparément : une indisponibilité est affichée, jamais remplacée
+  const errors = {};
+  const part = (key, valid) => load(key, valid).catch(e => { errors[key] = e.message; return null; });
+  const [graph, top, cmp, patch, vulns, reference] = await Promise.all([
+    part('graph', d => Array.isArray(d?.nodes) && Array.isArray(d?.edges)),
+    part('topRisk', d => Array.isArray(d)),
+    part('compare', d => Array.isArray(d?.curves)),
+    part('patch', d => Array.isArray(d?.delays)),
+    part('vulns', d => Array.isArray(d)),
+    getReference(),
   ]);
+  if (!graph) throw new Error(errors.graph);
+  const stats = DEMO ? null : await fetchJson(API + ENDPOINTS.stats).catch(() => null);
 
   const packages = graph.nodes.map(n => ({
     id: n.id, name: n.name, risk: n.risk_score, dependents: n.dependents_transitive,
@@ -76,19 +103,10 @@ async function build() {
   links.forEach(l => { direct[l.target] = (direct[l.target] ?? 0) + 1; });
   packages.forEach(p => { p.direct = direct[p.id] ?? 0; });
 
-  const weighted = cmp.curves.find(c => c.strategy === 'weighted_risk') ?? cmp.curves[0];
-  const protection = Math.round(weighted.points.at(-1).protection * 100);
-
-  // Courbe de diffusion : part des adoptants ayant applique le correctif au pas t
-  const known = patch.delays.filter(d => d != null);
-  const maxT = Math.ceil(patch.p90_delay ?? Math.max(0, ...known)) + 3;
-  const curve = Array.from({ length: maxT + 1 }, (_, t) =>
-    patch.n_adopters ? known.filter(d => d <= t).length / patch.n_adopters : 0);
-
   return {
-    packages, links, top, compare: cmp, vulns: vulns.map(normVuln), protection,
-    strategy: STRATEGY_NAMES[weighted.strategy] ?? weighted.strategy,
-    patch: { curve, steps_50: patch.median_delay, steps_90: patch.p90_delay, raw: patch },
+    mode, errors, stats, reference, packages, links, top: top ?? [], compare: cmp,
+    vulns: (vulns ?? []).map(normVuln),
+    patch: patch && { curve: patchCurve(patch), raw: patch },
   };
 }
 
@@ -128,5 +146,4 @@ export async function getPackage(id) {
   };
 }
 
-export const riskLevel = ratio => (ratio < 0.2 ? 'FAIBLE' : ratio < 0.5 ? 'MODÉRÉ' : 'ÉLEVÉ');
-export const highCount = ov => ov.packages.filter(p => p.risk >= HIGH).length;
+export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);

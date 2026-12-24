@@ -7,11 +7,16 @@ Usage (depuis la racine du dépôt) :
 Mettre à jour la roadmap : modifier PROGRESS (en %) puis relancer le script.
 Les animations utilisent SMIL et CSS : aucune dépendance, rien à installer.
 """
+import base64
+import json
+import math
+import random
 import re
 from datetime import date
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[1] / "docs" / "images"
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "docs" / "images"
 OUT.mkdir(parents=True, exist_ok=True)
 
 START, END = date(2026, 11, 24), date(2027, 1, 18)
@@ -78,50 +83,80 @@ def dot(path, dur, begin, color, r=4.5):
             f'repeatCount="indefinite" path="{path}"/></circle>')
 
 
-# ============================================================ BANNIÈRE
+# ============================================================ BANNIÈRE (même identité que le Hero de l'application)
 def banner():
-    cx, cy = 1030, 150
-    sats = [(930, 70), (960, 232), (1120, 82), (1142, 200), (900, 150), (1075, 254), (1092, 40), (985, 26)]
-    b = ('<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1020"/>'
-         '<stop offset="1" stop-color="#1b1646"/></linearGradient>'
-         '<linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/>'
-         '<stop offset="1" stop-color="#a78bfa"/></linearGradient>'
-         '<filter id="bl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter></defs>'
-         '<rect width="1200" height="300" rx="20" fill="url(#g1)"/>')
-    for i in range(3):
-        b += (f'<circle class="ring" cx="{cx}" cy="{cy}" r="110" fill="none" stroke="{RED}" stroke-width="2" '
-              f'style="animation-delay:{i*1.07}s"/>')
-    for (x, y) in sats:
-        b += f'<line x1="{cx}" y1="{cy}" x2="{x}" y2="{y}" stroke="#475569" stroke-width="1.5"/>'
-    for i, (x, y) in enumerate(sats):
-        bg = f"-{i*0.6}"
-        b += (f'<circle r="4" fill="#fca5a5"><animateMotion dur="4.8s" begin="{bg}s" repeatCount="indefinite" '
-              f'keyPoints="0;1;1" keyTimes="0;.55;1" calcMode="linear" path="M{cx},{cy} L{x},{y}"/>'
-              f'<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.55;.56;1" dur="4.8s" begin="{bg}s" '
-              f'repeatCount="indefinite"/></circle>')
-        b += (f'<circle cx="{x}" cy="{y}" r="8" fill="{BLUE}"><animate attributeName="fill" '
-              f'values="{BLUE};{BLUE};{RED};{RED};{BLUE}" keyTimes="0;.55;.6;.9;1" dur="4.8s" begin="{bg}s" '
-              f'repeatCount="indefinite"/></circle>')
-    b += (f'<circle cx="{cx}" cy="{cy}" r="32" fill="{RED}" opacity=".55" filter="url(#bl)"/>'
-          f'<circle class="pulse" cx="{cx}" cy="{cy}" r="20" fill="{RED}"/>')
-    b += ('<path d="M120 55 L185 78 V145 C185 195 150 225 120 242 C90 225 55 195 55 145 V78 Z" fill="#111a3a" '
-          'stroke="url(#g2)" stroke-width="7" stroke-linejoin="round"/>'
-          '<line x1="120" y1="115" x2="95" y2="168" stroke="#64748b" stroke-width="3"/>'
-          '<line x1="120" y1="115" x2="145" y2="168" stroke="#64748b" stroke-width="3"/>'
-          '<line x1="95" y1="168" x2="145" y2="168" stroke="#64748b" stroke-width="3"/>'
-          '<circle cx="120" cy="115" r="11" fill="#a78bfa"/><circle cx="95" cy="168" r="9" fill="#60a5fa"/>'
-          '<circle cx="145" cy="168" r="9" fill="#60a5fa"/>')
-    b += ('<text x="230" y="135" font-size="76" font-weight="800" fill="#f1f5f9">BlastRadius'
-          '<tspan fill="#a78bfa">+</tspan></text>'
-          '<text x="232" y="180" font-size="26" fill="#cbd5e1">Protéger l’écosystème open source,</text>'
-          '<text x="232" y="213" font-size="26" fill="#cbd5e1">avec moins d’efforts et plus d’impact.</text>')
-    x = 232
-    for lab in ("Python", "Polars · Parquet", "Neo4j", "igraph", "FastAPI"):
-        wd = len(lab) * 8.4 + 28
-        b += (f'<rect x="{x}" y="240" width="{wd:.0f}" height="28" rx="14" fill="none" stroke="#475569"/>'
-              f'<text x="{x+wd/2:.0f}" y="259" text-anchor="middle" font-size="13.5" fill="#94a3b8">{lab}</text>')
-        x += wd + 10
-    save("banner.svg", svg(1200, 300, "BlastRadius+", "Bannière animée : une compromission se propage depuis un paquet central.", b, bg=False))
+    cyan, blue, violet, magenta, teal = "#22d3ee", "#3b82f6", "#8b5cf6", "#ec4899", "#2dd4bf"
+    ref = json.loads((ROOT / "results" / "real_comparison_runs500.json").read_text(encoding="utf-8"))
+    font = base64.b64encode((ROOT / "frontend/src/fonts/space-grotesk-latin-700-normal.woff2").read_bytes()).decode()
+    rnd = random.Random(20261222)
+    hubs = [(890, 215), (715, 105), (1095, 100), (1100, 330), (735, 335)]
+    nodes = [(x, y, 15 if i == 0 else 9) for i, (x, y) in enumerate(hubs)]
+    while len(nodes) < 70:
+        a, d = rnd.random() * 2 * math.pi, math.sqrt(rnd.random())
+        x, y = 905 + math.cos(a) * d * 275, 215 + math.sin(a) * d * 185
+        if all(math.hypot(x - u, y - v) > 30 for u, v, _ in nodes):
+            nodes.append((x, y, 2.5 + rnd.random() * 3.5))
+    edges, children = [(0, i) for i in range(1, 5)], {}
+    for i in range(5, len(nodes)):
+        near = min(range(i), key=lambda j: math.hypot(nodes[i][0] - nodes[j][0], nodes[i][1] - nodes[j][1]) * (0.55 if j < 5 else 1))
+        edges.append((near, i))
+    for u, v in edges:
+        children.setdefault(u, []).append(v)
+    depth, queue = {1: 0}, [1]                      # propagation depuis un nœud critique
+    for u in queue:
+        for v in children.get(u, []):
+            if v not in depth:
+                depth[v] = depth[u] + 1
+                queue.append(v)
+
+    def anim(attr, rest, hot, d):
+        t = (2.2 + d * 0.6) / 10
+        return (f'<animate attributeName="{attr}" values="{rest};{rest};{hot};{hot};{rest}" '
+                f'keyTimes="0;{t:.3f};{t + .04:.3f};.86;1" dur="10s" repeatCount="indefinite"/>')
+
+    b = (f'<style>@font-face{{font-family:SG;src:url(data:font/woff2;base64,{font}) format("woff2")}}'
+         '.h{font-family:SG,Segoe UI,Arial,sans-serif;font-weight:700}</style>'
+         '<defs><radialGradient id="bg" cx=".74" cy=".42" r=".75"><stop offset="0" stop-color="#132768"/>'
+         '<stop offset=".62" stop-color="#050b1a"/></radialGradient>'
+         '<linearGradient id="name" x1="0" x2="1"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#93c5fd"/></linearGradient>'
+         '<linearGradient id="flow" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>'
+         '<pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" fill="none" stroke="#60a5fa" stroke-opacity=".08"/></pattern>'
+         '<filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5" result="b"/>'
+         '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
+         '<rect width="1200" height="430" rx="22" fill="url(#bg)"/><rect width="1200" height="430" rx="22" fill="url(#grid)"/>')
+    for k, (u, v) in enumerate(edges):
+        (x1, y1, _), (x2, y2, _) = nodes[u], nodes[v]
+        bend = (rnd.random() - .5) * .22
+        path = f"M{x1:.0f},{y1:.0f} Q{(x1 + x2) / 2 - (y2 - y1) * bend:.0f},{(y1 + y2) / 2 + (x2 - x1) * bend:.0f} {x2:.0f},{y2:.0f}"
+        color = [cyan, blue, violet, teal][k % 4]
+        b += f'<path d="{path}" fill="none" stroke="{color}" stroke-width="1.2" opacity=".32"/>'
+        if u in depth and v in depth:
+            b += f'<path d="{path}" fill="none" stroke="{magenta}" stroke-width="2.2" opacity="0">{anim("opacity", 0, .9, depth[v])}</path>'
+        if k % 2 == 0:
+            b += (f'<circle r="2.6" fill="{color}" filter="url(#glow)"><animateMotion path="{path}" dur="{2.4 + rnd.random() * 2.6:.1f}s" '
+                  f'begin="-{rnd.random() * 4:.1f}s" repeatCount="indefinite"/></circle>')
+    for i, (x, y, r) in enumerate(nodes):
+        color = cyan if i < 5 else [blue, violet, cyan, teal][i % 4]
+        change = anim("fill", color, magenta, depth[i]) if i in depth else ""
+        b += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.1f}" fill="{color}" filter="url(#glow)">{change}</circle>'
+        b += f'<circle cx="{x - r * .25:.0f}" cy="{y - r * .25:.0f}" r="{r * .4:.1f}" fill="#f0fbff"/>'
+        if i < 5:
+            b += (f'<circle class="ring" cx="{x}" cy="{y}" r="{r + 14}" fill="none" stroke="{magenta if i == 1 else cyan}" '
+                  f'stroke-width="1.5" style="animation-delay:{i * .6}s"/>')
+    b += (f'<circle cx="62" cy="72" r="5" fill="{magenta}" filter="url(#glow)"/>'
+          '<text class="h" x="78" y="77" font-size="13" letter-spacing="3" fill="#7dd3fc">DEPENDENCY RISK INTELLIGENCE · BIG DATA</text>'
+          f'<text class="h" x="52" y="160" font-size="78" letter-spacing="-3" fill="url(#name)">BlastRadius<tspan fill="{magenta}">+</tspan></text>'
+          '<text class="h" x="56" y="210" font-size="25" fill="#eaf2ff">Understand dependency risk.</text>'
+          '<text class="h" x="56" y="244" font-size="25" fill="url(#flow)">Reveal critical paths.</text>'
+          '<text class="h" x="56" y="278" font-size="25" fill="#eaf2ff">Prioritize security.</text>')
+    fr = lambda n: f"{n:,}".replace(",", " ")
+    for i, (value, label) in enumerate([(fr(ref["n_packages"]), "nœuds"), (fr(ref["n_edges"]), "relations"),
+                                        (4, "stratégies"), (ref["runs"], "répétitions")]):
+        x = [56, 186, 326, 438][i]
+        b += f'<text class="h" x="{x}" y="355" font-size="24" fill="#fff">{value}</text><text x="{x}" y="378" font-size="13" fill="#8ea2cc">{label}</text>'
+    b += '<text x="1176" y="414" text-anchor="end" font-size="11" fill="#64769f">Réseau illustratif : il ne représente pas les données.</text>'
+    save("banner.svg", svg(1200, 430, "BlastRadius+ : Dependency Risk Intelligence",
+                           "Un réseau illustratif de dépendances où un risque se propage en magenta depuis un nœud critique.", b, bg=False))
 
 
 # ============================================================ ARCHITECTURE
@@ -294,32 +329,29 @@ def roadmap():
 
 # ============================================================ ÉQUIPE
 def team():
-    cards = [("K", "Khadija El Basri", "Données et ingestion", ["BigQuery, OSV, Scorecard", "Nettoyage Polars → Parquet", "Qualité des données", "Données historiques"], "J1 · échantillon Parquet"),
-             ("S", "Samah Boudallaa", "Graphe, algorithmes, simulation", ["Neo4j et requêtes Cypher", "Métriques et score de risque", "Cascade (Monte Carlo)", "Comparaison des stratégies"], "J2 · 4 stratégies comparées"),
-             ("C", "Chaymae El Bahloul", "Visualisation et API", ["API FastAPI", "Graphe interactif Sigma.js", "Animation de la propagation", "Panneau stratégie / budget"], "J3 · démo de bout en bout")]
-    b = '<defs>' + marker("a1", "#64748b") + marker("a2", PINK) + '</defs>'
-    b += T(30, 46, "L’équipe · 3 rôles, 1 pipeline, des contrats clairs", "tx", 21, 700)
-    xs = [30, 455, 880]
-    for (o, name, role, items, liv), x in zip(cards, xs):
-        c, y = COL[o], 70
-        b += f'<rect class="cd" x="{x}" y="{y}" width="290" height="235" rx="16" stroke-width="1.5" style="stroke:{c}"/>'
-        b += f'<circle cx="{x+42}" cy="{y+44}" r="25" fill="{c}"/>' + T(x + 42, y + 53, name[0], "", 25, 800, "middle", 'fill="#0b1020"')
-        b += T(x + 80, y + 40, name, "tx", 17, 700) + T(x + 80, y + 62, role, "", 12.5, 400, extra=f'fill="{c}"')
-        for j, it in enumerate(items):
-            b += T(x + 24, y + 112 + j * 26, "• " + it, "t2", 14)
-        b += (f'<rect x="{x+24}" y="{y+190}" width="242" height="28" rx="14" fill="none" style="stroke:{c}"/>'
-              + T(x + 145, y + 209, "◆ " + liv, "", 13, 600, "middle", f'fill="{c}"'))
-    for i, (l1, l2) in enumerate([("Parquet", "packages, edges"), ("JSON", "simulations")]):
-        x1, x2, yy = xs[i] + 298, xs[i + 1] - 8, 175
-        b += f'<line x1="{x1}" y1="{yy}" x2="{x2}" y2="{yy}" stroke="#64748b" stroke-width="2.5" marker-end="url(#a1)"/>'
-        b += dot(f"M{x1},{yy} L{x2},{yy}", 1.6, f"-{i*0.7}", COL["K" if i == 0 else "S"], 5)
-        cxm = (x1 + x2) / 2
-        b += T(cxm, yy - 18, l1, "tx", 13, 700, "middle") + T(cxm, yy + 24, l2, "mu", 11.5, 400, "middle")
-    loop = "M1025,305 C1025,380 175,380 175,305"
-    b += f'<path d="{loop}" fill="none" stroke="{PINK}" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a2)"/>'
-    b += dot(loop, 7, 0, PINK, 5)
-    b += T(600, 398, "Revue de code croisée en boucle : Khadija → Samah → Chaymae → Khadija", "", 14, 600, "middle", f'fill="{PINK}"')
-    save("team.svg", svg(1200, 420, "Équipe BlastRadius+", "Trois rôles reliés par des contrats de données (Parquet puis JSON) et une revue croisée.", b))
+    cards = [("#22d3ee", "KB", "Khadija El Basri", "Data Engineering · Big Data · Machine Learning",
+              ["Préparation et qualité des données", "Polars et Parquet", "Hadoop HDFS* et PySpark", "Isolation Forest"]),
+             ("#a78bfa", "SB", "Samah Boudallaa", "Graph Intelligence",
+              ["Graphe de dépendances et Neo4j", "Analyse de propagation", "Simulation et stratégies", "Diffusion des correctifs"]),
+             ("#ec4899", "CB", "Chaymae El Bahloul", "Backend et interface",
+              ["API FastAPI", "Interface frontend", "Visualisations", "Intégration"])]
+    b = ('<rect width="1200" height="400" rx="22" fill="#050b1a"/>'
+         + T(36, 48, "Trois contributions complémentaires", "", 23, 700, extra='fill="#f1f5f9"'))
+    for i, (c, initials, name, role, items) in enumerate(cards):
+        x = 30 + i * 386
+        b += (f'<rect x="{x}" y="74" width="368" height="262" rx="18" fill="#0b1430" stroke="{c}" stroke-opacity=".55" stroke-width="1.5"/>'
+              f'<rect x="{x + 22}" y="74" width="90" height="3" fill="{c}"/>'
+              f'<circle cx="{x + 46}" cy="122" r="24" fill="{c}"/>'
+              + T(x + 46, 128, initials, "", 16, 800, "middle", 'fill="#050b1a"')
+              + T(x + 82, 129, name, "", 19, 700, extra='fill="#f1f5f9"')
+              + T(x + 22, 178, role, "", 13.5, 700, extra=f'fill="{c}"'))
+        for j, item in enumerate(items):
+            y = 216 + j * 30
+            b += f'<circle cx="{x + 27}" cy="{y - 5}" r="4" fill="{c}"/>' + T(x + 42, y, item, "", 15, 400, extra='fill="#cbd5e1"')
+    b += T(36, 364, "* HDFS (Docker, NameNode, 2 DataNodes) : environnement local sur une machine.", "", 13, 400, extra='fill="#94a3b8"')
+    b += T(36, 385, "Travail partagé : la source de données de l’API (Samah et Chaymae).", "", 13, 400, extra='fill="#94a3b8"')
+    save("team.svg", svg(1200, 400, "Équipe BlastRadius+",
+                         "Khadija : données, Big Data et apprentissage automatique. Samah : graphe et simulation. Chaymae : API et interface.", b, bg=False))
 
 
 # ============================================================ SCORE DE RISQUE
@@ -387,5 +419,7 @@ def strategies():
 
 
 if __name__ == "__main__":
-    banner(); architecture(); cascade(); roadmap(); team(); risk(); strategies()
+    # architecture, roadmap, risk et strategies ne sont plus régénérés : ils décrivent un plan initial
+    # (OSV, Scorecard, courbes attendues) qui ne correspond pas au code. Les fichiers existants sont conservés.
+    banner(); cascade(); team()
     print("SVG générés dans", OUT)

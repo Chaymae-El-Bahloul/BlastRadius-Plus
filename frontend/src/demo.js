@@ -1,8 +1,8 @@
 const STEPS = [
-  ['overview', "Vue d'ensemble", "Protection de l'écosystème, paquets à auditer, graphe des dépendances et alertes."],
-  ['search', 'Graph Explorer', "Cherche un paquet, filtre par niveau de risque et clique sur un nœud pour sa fiche."],
-  ['toprisk', 'Analyse des risques', 'Classement des paquets par score de risque, vulnérabilité et sécurité.'],
-  ['cascade', 'Simulation Studio', "Choisis un paquet compromis, une stratégie d'audit et un budget, puis lance la cascade."],
+  ['overview', "Vue d'ensemble", "Indicateurs, résultats de référence, graphe des dépendances et avis de sécurité."],
+  ['search', 'Graph Explorer', "Cherche un nœud, filtre par centralité et clique sur un nœud pour sa fiche."],
+  ['toprisk', 'Nœuds les plus centraux', 'Classement par PageRank relatif, avec les avis connus.'],
+  ['cascade', 'Simulation Studio', "Choisis un nœud compromis, une stratégie d'audit et un budget, puis lance la cascade."],
   ['compare', 'Strategy Battle', "Les 4 stratégies d'audit comparées à budget égal."],
   ['patch', 'Diffusion des correctifs', "Vitesse à laquelle les dépendants adoptent un correctif."],
 ];

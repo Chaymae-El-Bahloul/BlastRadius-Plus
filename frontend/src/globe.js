@@ -74,11 +74,16 @@ export function mountGlobe(canvas, ov, label, calm = false) {
     ctx.globalAlpha = 1;
   }
 
+  let visible = false;
   const loop = () => {
+    frame = 0;
     if (!drag && !hover && !calm) yaw += 0.0025;
     draw();
-    frame = requestAnimationFrame(loop);
+    run();
   };
+  // Aucune image n'est calculée hors écran ou dans un onglet masqué
+  const run = () => { if (!frame && visible && !document.hidden) frame = requestAnimationFrame(loop); };
+  const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); });
 
   canvas.onpointerdown = e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); };
   canvas.onpointerup = () => { drag = null; };
@@ -96,6 +101,8 @@ export function mountGlobe(canvas, ov, label, calm = false) {
       ? `${hover.name} · risque ${hover.risk == null ? 'inconnu' : `${Math.round(hover.risk * 100)}%`}` : text;
   };
 
-  loop();
-  return () => cancelAnimationFrame(frame);
+  draw();
+  seen.observe(canvas);
+  document.addEventListener('visibilitychange', run);
+  return () => { cancelAnimationFrame(frame); seen.disconnect(); document.removeEventListener('visibilitychange', run); };
 }

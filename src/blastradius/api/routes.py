@@ -1,4 +1,4 @@
-"""Endpoints de l'API. Branchés sur data_source (données réelles si BLASTRADIUS_DATA est défini)."""
+"""Endpoints de l'API. Branchés sur data_source (mode real, demo ou results, voir data_source)."""
 
 from fastapi import APIRouter, HTTPException, Query
 

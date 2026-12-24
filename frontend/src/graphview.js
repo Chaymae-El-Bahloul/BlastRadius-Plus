@@ -13,7 +13,7 @@ export const COLORS = {
 export const HIGH = 0.45;
 export const MID = 0.3;
 export const riskColor = (r) => (r == null ? "#8fa0c8" : r >= HIGH ? "#ef4444" : r >= MID ? "#8b5cf6" : "#38bdf8");
-export const riskLabel = (r) => (r == null ? "Inconnu" : r >= HIGH ? "Élevé" : r >= MID ? "Moyen" : "Faible");
+export const riskLabel = (r) => (r == null ? "Inconnu" : r >= HIGH ? "Forte" : r >= MID ? "Moyenne" : "Faible");
 
 const PATHS = {
   layers: '<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>',

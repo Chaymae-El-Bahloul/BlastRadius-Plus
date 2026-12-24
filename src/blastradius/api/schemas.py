@@ -32,8 +32,8 @@ class VulnerabilityRow(Vulnerability):
 
 class PackageDetail(Package):
     dependencies: list[str]  # paquets dont celui-ci dépend (a DEPENDS_ON b)
-    latest_version: str | None = "1.0.0"
-    scorecard: float | None = 0  # score OpenSSF (0 à 10)
+    latest_version: str | None = None
+    scorecard: float | None = None  # score OpenSSF (0 à 10)
     vulnerabilities: list[Vulnerability] = []
 
 
