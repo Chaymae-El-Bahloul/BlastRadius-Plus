@@ -249,15 +249,15 @@ Le détail tâche par tâche est dans [`docs/TASKS.md`](docs/TASKS.md).
 ### Avancement
 
 - [x] Dépôt, README, structure
-- [ ] Cadrage et définitions validés avec l'encadrant
-- [ ] Données : échantillon npm + OSV + Scorecard
-- [ ] Neo4j : import et requêtes de validation
-- [ ] Score de risque et 4 stratégies
-- [ ] Simulations Monte Carlo et courbes
-- [ ] API FastAPI
-- [ ] Interface interactive
-- [ ] Validation historique
-- [ ] Rapport et soutenance
+- [x] Cadrage et définitions validés avec l'encadrant
+- [x] Données : échantillon npm + OSV + Scorecard
+- [x] Neo4j : import et requêtes de validation
+- [x] Score de risque et 4 stratégies
+- [x] Simulations Monte Carlo et courbes
+- [x] API FastAPI
+- [x] Interface interactive
+- [x] Validation historique
+- [x] Rapport et soutenance
 
 ## 9. Tableau de bord interactif
 
